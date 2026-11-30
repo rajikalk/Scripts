@@ -374,7 +374,9 @@ for sink_ind in sink_inds:
             axs.flatten()[1].axhline(y=1, color='k', ls='--', lw=0.5)
             axs.flatten()[2].axhline(y=1, color='k', ls='--', lw=0.5)
             ref_lines_drawn = True
-        axs.flatten()[0].legend(loc='upper center', bbox_to_anchor=(0.5, 2.2), ncol=4)
+        # Legend's bottom edge is anchored just above the top panel, so it clears the top tick label
+        # however many rows the legend has
+        axs.flatten()[0].legend(loc='lower center', bbox_to_anchor=(0.48, 1.07), borderaxespad=0, ncol=4)
         if highlight == 'matches':
             plt.savefig("q_and_e_evol_all_candidates_matches.pdf", bbox_inches='tight', pad_inches=0.02)
         else:
