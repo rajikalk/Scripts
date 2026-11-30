@@ -4,6 +4,12 @@ import numpy as np
 import os
 import pickle
 import yt
+import argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument("-highlight", "--highlight", help="What to highlight on top of the full binary evolution: 'window' highlights the full plot window, 'matches' plots the rerun match times as dots", type=str, default='window', choices=['window', 'matches'])
+args, unknown = parser.parse_known_args()
+highlight = args.highlight
 
 matplotlib.rcParams['mathtext.fontset'] = 'stixsans'
 matplotlib.rcParams['mathtext.it'] = 'Arial:italic'
@@ -26,6 +32,13 @@ labels = ['1', '2', '3', '4*', '5', '6*', '7', '8', '9+10', '11', '12+13', '14',
 
 #
 #plot_window = {'17' : [[19000, 55000], [56000, 75000]], '45' : [[8500, 27300], [30600, 75000]], '51' : [[16000, 30500], [30900, 75000]], '71' : [[7500, 38000]], '75' : [[5900, 6100], [14000, 17000], [18250, 18500], [19000, 24500], [27000, 75000]], '85' : [[2250, 75000]], '101' : [[3000, 75000]], '103' : [[1000, 2000], [21900, 75000]], '176' : [[36500, 39000], [45000, 46000], [48250, 49000]], '177' : [[32000, 75000]], '258' : [[6500, 12500], [13900, 75000]], '272' : [[10100, 29750], [41000, 75000]], '292' : [[3000, 4000], [5900, 75000]]}
+
+# Read in the rerun match times: dictionary with integer sink IDs as keys and
+# sorted numpy arrays of match times (yr since sink formation) as values
+match_times_pickle = '/Users/reggie/Documents/Simulation_analysis/FU_ori_analysis/Rerun_match_times.pkl'
+file_open = open(match_times_pickle, 'rb')
+match_times = pickle.load(file_open)
+file_open.close()
 
 plot_window = {'10':[[238983, 278330]],
                '17':[[31323, 88478]],
@@ -256,7 +269,13 @@ for sink_ind in sink_inds:
                             axs.flatten()[0].semilogy(smooth_t, smooth_sep, alpha=0.25, label=label, ls=linestyle, color=plot_colour)
             else:
                 closes_inds = np.unique(particle_data['closest_sink'], return_index=True)[0][np.argsort(np.unique(particle_data['closest_sink'], return_index=True)[1])]
-                
+
+                if highlight == 'matches':
+                    # Indices of the particle data times closest to each rerun match time
+                    # (match times are yr since sink formation, like particle_data['time'])
+                    particle_times = np.array(particle_data['time'])
+                    match_inds = np.array([np.argmin(abs(particle_times - match_time)) for match_time in match_times[sink_ind]])
+
                 plot_colour = None
                 for comp_ind in closes_inds:
                     if comp_ind == closes_inds[0]:
@@ -293,19 +312,33 @@ for sink_ind in sink_inds:
                         axs.flatten()[1].plot(smooth_t, smooth_e, alpha=0.1, ls=linestyle, lw=0.75)
                         axs.flatten()[0].semilogy(smooth_t, smooth_sep, alpha=0.1, ls=linestyle, lw=0.75)
                         plot_colour = p[-1].get_color()
-                        axs.flatten()[2].plot(smooth_t[start_it:end_it], smooth_q[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour, lw=2)
-                        axs.flatten()[1].plot(smooth_t[start_it:end_it], smooth_e[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour)
-                        axs.flatten()[0].plot(smooth_t[start_it:end_it], smooth_sep[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour, label=label)
+                        if highlight == 'window':
+                            axs.flatten()[2].plot(smooth_t[start_it:end_it], smooth_q[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour, lw=2)
+                            axs.flatten()[1].plot(smooth_t[start_it:end_it], smooth_e[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour)
+                            axs.flatten()[0].plot(smooth_t[start_it:end_it], smooth_sep[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour, label=label)
+                        elif highlight == 'matches':
+                            # Points where this companion isn't the closest sink are NaN, so they aren't drawn
+                            axs.flatten()[2].plot(smooth_t[match_inds], smooth_q[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
+                            axs.flatten()[1].plot(smooth_t[match_inds], smooth_e[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
+                            axs.flatten()[0].plot(smooth_t[match_inds], smooth_sep[match_inds], ls='none', marker='o', ms=2, color=plot_colour, label=label)
                     else:
                         axs.flatten()[2].plot(smooth_t, smooth_q, alpha=0.1, ls=linestyle, color=plot_colour, lw=0.75)
                         axs.flatten()[1].plot(smooth_t, smooth_e, alpha=0.1, ls=linestyle, color=plot_colour, lw=0.75)
                         axs.flatten()[0].semilogy(smooth_t, smooth_sep, alpha=0.1, label=label, ls=linestyle, color=plot_colour, lw=0.75)
-                        axs.flatten()[2].plot(smooth_t[start_it:end_it], smooth_q[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour, lw=2)
-                        axs.flatten()[1].plot(smooth_t[start_it:end_it], smooth_e[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour)
-                        axs.flatten()[0].plot(smooth_t[start_it:end_it], smooth_sep[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour)
-                
+                        if highlight == 'window':
+                            axs.flatten()[2].plot(smooth_t[start_it:end_it], smooth_q[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour, lw=2)
+                            axs.flatten()[1].plot(smooth_t[start_it:end_it], smooth_e[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour)
+                            axs.flatten()[0].plot(smooth_t[start_it:end_it], smooth_sep[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour)
+                        elif highlight == 'matches':
+                            axs.flatten()[2].plot(smooth_t[match_inds], smooth_q[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
+                            axs.flatten()[1].plot(smooth_t[match_inds], smooth_e[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
+                            axs.flatten()[0].plot(smooth_t[match_inds], smooth_sep[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
+
         axs.flatten()[0].legend(loc='upper center', bbox_to_anchor=(0.5, 2.2), ncol=4)
-        plt.savefig("q_and_e_evol_all_candidates.pdf", bbox_inches='tight', pad_inches=0.02)
+        if highlight == 'matches':
+            plt.savefig("q_and_e_evol_all_candidates_matches.pdf", bbox_inches='tight', pad_inches=0.02)
+        else:
+            plt.savefig("q_and_e_evol_all_candidates.pdf", bbox_inches='tight', pad_inches=0.02)
 
 '''
     axs.flatten()[0].set_xlim([0, 75000])
