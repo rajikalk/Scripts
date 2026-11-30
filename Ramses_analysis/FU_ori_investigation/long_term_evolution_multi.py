@@ -82,7 +82,7 @@ font_size = 10
 
 plt.clf()
 fig, axs = plt.subplots(ncols=1, nrows=3, figsize=(two_col_width, 2*single_col_width), sharex=True)
-plt.subplots_adjust(hspace=0.1)
+plt.subplots_adjust(hspace=0.05)
 smoothing_window = 1000
 do_smoothing = False
 plot_whole_binary = True
@@ -102,7 +102,9 @@ axs.flatten()[1].set_yscale('log')
 axs.flatten()[1].tick_params(axis='both', direction='in', top=True, right=True)
 axs.flatten()[0].set_ylabel('Separation (AU)')
 #axs.flatten()[2].set_xlabel('Time since candidate formation (yr)')
-axs.flatten()[2].set_xlabel('Simulation Time (Myr)')
+axs.flatten()[2].set_xlabel('Simulation Time (Myr)', labelpad=2)
+# Line up the three y-axis labels (Eccentricity's tick labels are narrower, so its label sat further right)
+fig.align_ylabels(axs.flatten())
 # Times are plotted in yr; the tick labels show them in Myr (shared x axis, so this covers all panels)
 axs.flatten()[2].xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda x, pos: '{:g}'.format(x/1.e6)))
 axs.flatten()[0].set_ylim([5, 1e3])
