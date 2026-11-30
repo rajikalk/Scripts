@@ -149,12 +149,12 @@ for sink_ind in sink_inds:
                             linestyle='-'
                         
                         if first_window:
-                            axs.flatten()[2].plot(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_q)[start_ind:end_ind], alpha=alpha_val, label=label, ls=line_style, color=plot_colour)
+                            axs.flatten()[2].plot(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_q)[start_ind:end_ind], alpha=3*alpha_val, label=label, ls=line_style, color=plot_colour)
                             axs.flatten()[1].plot(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_e)[start_ind:end_ind], alpha=alpha_val, ls=line_style, color=plot_colour)
                             axs.flatten()[0].semilogy(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_sep)[start_ind:end_ind], alpha=alpha_val, ls=line_style, color=plot_colour)
                             first_window = False
                         else:
-                            axs.flatten()[2].plot(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_q)[start_ind:end_ind], alpha=alpha_val, color=plot_colour, ls=line_style)
+                            axs.flatten()[2].plot(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_q)[start_ind:end_ind], alpha=3*alpha_val, color=plot_colour, ls=line_style)
                             axs.flatten()[1].plot(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_e)[start_ind:end_ind], alpha=alpha_val, color=plot_colour, ls=line_style)
                             axs.flatten()[0].semilogy(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_sep)[start_ind:end_ind], alpha=alpha_val, color=plot_colour, ls=line_style)
                 else:
@@ -328,7 +328,9 @@ for sink_ind in sink_inds:
                             # Points where this companion isn't the closest sink are NaN, so they aren't drawn
                             axs.flatten()[2].plot(smooth_t[match_inds], smooth_q[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
                             axs.flatten()[1].plot(smooth_t[match_inds], smooth_e[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
-                            axs.flatten()[0].plot(smooth_t[match_inds], smooth_sep[match_inds], ls='none', marker='o', ms=2, color=plot_colour, label=label)
+                            axs.flatten()[0].plot(smooth_t[match_inds], smooth_sep[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
+                            # Empty line so the legend shows this candidate's line style and colour, not the dot marker
+                            axs.flatten()[0].plot([], [], ls=linestyle, color=plot_colour, label=label)
                     else:
                         axs.flatten()[2].plot(smooth_t, smooth_q, alpha=0.1, ls=linestyle, color=plot_colour, lw=0.75)
                         axs.flatten()[1].plot(smooth_t, smooth_e, alpha=0.1, ls=linestyle, color=plot_colour, lw=0.75)
