@@ -1,5 +1,6 @@
 import matplotlib
 import matplotlib.pyplot as plt
+import matplotlib.ticker
 import numpy as np
 import os
 import pickle
@@ -101,7 +102,9 @@ axs.flatten()[1].set_yscale('log')
 axs.flatten()[1].tick_params(axis='both', direction='in', top=True, right=True)
 axs.flatten()[0].set_ylabel('Separation (AU)')
 #axs.flatten()[2].set_xlabel('Time since candidate formation (yr)')
-axs.flatten()[2].set_xlabel('Simulation Time (yr)')
+axs.flatten()[2].set_xlabel('Simulation Time (Myr)')
+# Times are plotted in yr; the tick labels show them in Myr (shared x axis, so this covers all panels)
+axs.flatten()[2].xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda x, pos: '{:g}'.format(x/1.e6)))
 axs.flatten()[0].set_ylim([5, 1e3])
 #axs.flatten()[0].axhline(y=16.6, color='k', ls='--', label="r$_{soft}$")
 #axs.flatten()[0].axhline(y=16.6, color='k', ls='--', lw=0.5)
