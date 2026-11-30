@@ -35,7 +35,7 @@ labels = ['1', '2', '3', '4*', '5', '6*', '7', '8', '9+10', '11', '12+13', '14',
 
 # Read in the rerun match times: dictionary with integer sink IDs as keys and
 # sorted numpy arrays of match times (yr since sink formation) as values
-match_times_pickle = '/Users/reggie/Documents/Simulation_analysis/FU_ori_analysis/Rerun_match_times.pkl'
+match_times_pickle = '/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/Rerun_match_times.pkl'
 file_open = open(match_times_pickle, 'rb')
 match_times = pickle.load(file_open)
 file_open.close()
@@ -109,11 +109,11 @@ linestyles = ['-', '--', '-.', ':']
 label_it = -1
 for sink_ind in sink_inds:
     label_it = label_it+1
-    pickle_file = '/scratch/ek9/rlk100/RAMSES/Analysis/Long_term_evolution_pickles/particle_data_'+str(sink_ind)+'.pkl'
+    pickle_file = '/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/particle_data_'+str(sink_ind)+'.pkl'
     if os.path.isfile(pickle_file):
         if do_smoothing == True:
-            if os.path.isfile('/scratch/ek9/rlk100/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'.pkl'):
-                file_open = open('/scratch/ek9/rlk100/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'.pkl', 'rb')
+            if os.path.isfile('/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'.pkl'):
+                file_open = open('/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'.pkl', 'rb')
                 smooth_t, smooth_q, smooth_e, smooth_sep = pickle.load(file_open)
                 file_open.close()
                 
@@ -212,10 +212,10 @@ for sink_ind in sink_inds:
                 axs.flatten()[0].semilogy(smooth_t, smooth_sep, alpha=0.25, label=label, ls=linestyle)
                 
                 print('updating pickle')
-                file = open('/scratch/ek9/rlk100/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'.pkl', 'wb')
+                file = open('/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'.pkl', 'wb')
                 pickle.dump((smooth_t, smooth_q, smooth_e, smooth_sep), file)
                 file.close()
-                print('Finished updating pickle', '/scratch/ek9/rlk100/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'.pkl')
+                print('Finished updating pickle', '/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'.pkl')
         else:
             print('reading ', pickle_file)
             file_open = open(pickle_file, 'rb')
