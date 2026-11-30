@@ -317,7 +317,7 @@ for sink_ind in sink_inds:
                     end_it = np.argmin(abs(particle_data['time'] - end_t))
                     
                     if comp_ind == closes_inds[0]:
-                        axs.flatten()[2].plot(smooth_t, smooth_q, alpha=0.1, ls=linestyle, color=plot_colour, lw=0.75)
+                        axs.flatten()[2].plot(smooth_t, smooth_q, alpha=0.3, ls=linestyle, color=plot_colour, lw=0.75)
                         axs.flatten()[1].plot(smooth_t, smooth_e, alpha=0.1, ls=linestyle, color=plot_colour, lw=0.75)
                         axs.flatten()[0].semilogy(smooth_t, smooth_sep, alpha=0.1, ls=linestyle, color=plot_colour, lw=0.75)
                         if highlight == 'window':
@@ -332,7 +332,7 @@ for sink_ind in sink_inds:
                             # Empty line so the legend shows this candidate's line style and colour, not the dot marker
                             axs.flatten()[0].plot([], [], ls=linestyle, color=plot_colour, label=label)
                     else:
-                        axs.flatten()[2].plot(smooth_t, smooth_q, alpha=0.1, ls=linestyle, color=plot_colour, lw=0.75)
+                        axs.flatten()[2].plot(smooth_t, smooth_q, alpha=0.3, ls=linestyle, color=plot_colour, lw=0.75)
                         axs.flatten()[1].plot(smooth_t, smooth_e, alpha=0.1, ls=linestyle, color=plot_colour, lw=0.75)
                         axs.flatten()[0].semilogy(smooth_t, smooth_sep, alpha=0.1, label=label, ls=linestyle, color=plot_colour, lw=0.75)
                         if highlight == 'window':
