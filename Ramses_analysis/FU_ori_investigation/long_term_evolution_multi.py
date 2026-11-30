@@ -82,7 +82,7 @@ font_size = 10
 
 plt.clf()
 fig, axs = plt.subplots(ncols=1, nrows=3, figsize=(two_col_width, 2*single_col_width), sharex=True)
-plt.subplots_adjust(hspace=0.05)
+plt.subplots_adjust(hspace=0.06)
 smoothing_window = 1000
 do_smoothing = False
 plot_whole_binary = True
@@ -378,7 +378,7 @@ for sink_ind in sink_inds:
             ref_lines_drawn = True
         # Legend's bottom edge is anchored just above the top panel, so it clears the top tick label
         # however many rows the legend has
-        axs.flatten()[0].legend(loc='lower center', bbox_to_anchor=(0.48, 1.07), borderaxespad=0, ncol=4)
+        axs.flatten()[0].legend(loc='lower center', bbox_to_anchor=(0.48, 1.065), borderaxespad=0, ncol=4)
         if highlight == 'matches':
             plt.savefig("q_and_e_evol_all_candidates_matches.pdf", bbox_inches='tight', pad_inches=0.02)
         else:
