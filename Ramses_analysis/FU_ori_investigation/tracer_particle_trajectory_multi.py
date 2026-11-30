@@ -82,7 +82,7 @@ cbar.ax.tick_params(direction='in', labelsize=font_size)
 cbar.set_label(r"Time Normalised", rotation=270, labelpad=12, fontsize=font_size)
 # The label is longer than the colourbar, so when centred its top sticks out above the panels and
 # is cut off when saved. Centre it lower on the colourbar instead (0.5 = centred).
-cbar.ax.yaxis.label.set_y(0.3)
+cbar.ax.yaxis.label.set_y(0.4)
 
 plt.savefig(save_name, bbox_inches='tight', pad_inches=0.03)
 print('saved', save_name)
