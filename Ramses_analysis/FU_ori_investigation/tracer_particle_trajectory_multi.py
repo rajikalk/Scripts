@@ -61,7 +61,7 @@ for Traj_pickle in Traj_pickles:
                 ax.add_patch(mpatches.FancyArrowPatch((Tracer_parallel[tracer_it][pit-1], Tracer_perpendicular[tracer_it][pit-1]), (Tracer_parallel[tracer_it][pit], Tracer_perpendicular[tracer_it][pit]), color=colors[pit-1], linewidth=0.5, arrowstyle='->', shrinkA=0.0, shrinkB=0.0, alpha=0.5, mutation_scale=5))
         ax.scatter(0, 0, marker='*', color='cyan', s=100, edgecolor='k')
         circle = mpatches.Circle([0, 0], 0.79, fill=False, edgecolor='k')
-        arrow = mpatches.FancyArrowPatch((0, 0), (2.5, 0), mutation_scale=mutation_scale, color='k', linewidth=linewidth)
+        arrow = mpatches.FancyArrowPatch((0, 0), (3, 0), mutation_scale=mutation_scale, color='k', linewidth=linewidth)
         ax.add_patch(circle)
         ax.add_patch(arrow)
         ax.set_xlim([-1*axis_lim, axis_lim])
