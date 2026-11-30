@@ -104,6 +104,13 @@ axs.flatten()[0].set_ylim([5, 1e3])
 #axs.flatten()[0].axhline(y=16.6, color='k', ls='--', lw=0.5)
 axs.flatten()[0].tick_params(axis='both', direction='in', top=True, right=True)
 
+# No x padding, so the x limits are the earliest and latest plotted times
+for ax in axs.flatten():
+    ax.margins(x=0)
+# The y = 1 reference lines are drawn after the first candidate is plotted:
+# drawing axhline on empty axes breaks the x autoscaling
+ref_lines_drawn = False
+
 linestyles = ['-', '--', '-.', ':']
 
 label_it = -1
@@ -339,6 +346,11 @@ for sink_ind in sink_inds:
                             axs.flatten()[1].plot(smooth_t[match_inds], smooth_e[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
                             axs.flatten()[0].plot(smooth_t[match_inds], smooth_sep[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
 
+        if ref_lines_drawn == False:
+            # Reference lines at eccentricity = 1 and mass ratio = 1
+            axs.flatten()[1].axhline(y=1, color='k', ls='--', lw=0.5)
+            axs.flatten()[2].axhline(y=1, color='k', ls='--', lw=0.5)
+            ref_lines_drawn = True
         axs.flatten()[0].legend(loc='upper center', bbox_to_anchor=(0.5, 2.2), ncol=4)
         if highlight == 'matches':
             plt.savefig("q_and_e_evol_all_candidates_matches.pdf", bbox_inches='tight', pad_inches=0.02)
