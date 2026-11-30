@@ -32,7 +32,7 @@ axis_lim = 15
 
 Traj_pickles = ['/g/data/ek9/rlk100/RAMSES/Analysis/Tracer_particle_analysis/Event_2/tracer_trajectory.pkl', '/g/data/ek9/rlk100/RAMSES/Analysis/Tracer_particle_analysis/Event_3/tracer_trajectory.pkl', '/g/data/ek9/rlk100/RAMSES/Analysis/Tracer_particle_analysis/Event_4/tracer_trajectory.pkl', '/g/data/ek9/rlk100/RAMSES/Analysis/Tracer_particle_analysis/Event_5/tracer_trajectory.pkl']
 
-fig, axs = plt.subplots(ncols=4, nrows=1, figsize=(two_col_width, 0.9*single_col_width), sharex=True, sharey=True)
+fig, axs = plt.subplots(ncols=4, nrows=1, figsize=(two_col_width, single_col_width), sharex=True, sharey=True)
 plt.subplots_adjust(hspace=-0.61)
 plt.subplots_adjust(wspace=0.0)
 
