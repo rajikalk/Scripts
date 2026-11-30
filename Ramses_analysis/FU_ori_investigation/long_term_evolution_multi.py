@@ -96,7 +96,7 @@ axs.flatten()[2].tick_params(axis='both', direction='in', top=True, right=True)
 #axs.flatten()[0].axhline(y=1.6, color='k', ls='--', label="2r$_{\mathrm{acc}}$")
 axs.flatten()[1].set_ylabel('Eccentricity')
 #axs.flatten()[1].set_ylim([0, 1.5])
-# Log scale: the y limits are set before each save, from the plotted data (a log axis can't start at 0)
+# Log scale: the y limits (0.1 to the top) are set before each save
 axs.flatten()[1].set_yscale('log')
 axs.flatten()[1].tick_params(axis='both', direction='in', top=True, right=True)
 axs.flatten()[0].set_ylabel('Separation (AU)')
@@ -117,8 +117,6 @@ ref_lines_drawn = False
 # In 'matches' mode these set the upper y limits of those panels.
 max_match_e = 0
 max_match_q = 0
-# Smallest positive eccentricity plotted, across all candidates (lower limit of the log eccentricity axis)
-min_plotted_e = np.inf
 
 linestyles = ['-', '--', '-.', ':']
 
@@ -288,10 +286,6 @@ for sink_ind in sink_inds:
             else:
                 closes_inds = np.unique(particle_data['closest_sink'], return_index=True)[0][np.argsort(np.unique(particle_data['closest_sink'], return_index=True)[1])]
 
-                all_e = np.array(particle_data['eccentricity'])
-                if np.any(all_e > 0):
-                    min_plotted_e = min(min_plotted_e, np.min(all_e[all_e > 0]))
-
                 if highlight == 'matches':
                     # Indices of the particle data times closest to each rerun match time
                     # (match times are yr since sink formation, like particle_data['time'])
@@ -363,12 +357,11 @@ for sink_ind in sink_inds:
                             axs.flatten()[1].plot(smooth_t[match_inds], smooth_e[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
                             axs.flatten()[0].plot(smooth_t[match_inds], smooth_sep[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
 
-        # Eccentricity (log) limits: smallest plotted value up to the highest match value ('matches') or 1.5 ('window')
+        # Eccentricity (log) limits: 0.1 up to the highest match value ('matches') or 1.5 ('window')
         e_top = 1.5
-        if highlight == 'matches' and max_match_e > 0:
+        if highlight == 'matches' and max_match_e > 0.1:
             e_top = max_match_e
-        if np.isfinite(min_plotted_e) and min_plotted_e < e_top:
-            axs.flatten()[1].set_ylim(bottom=min_plotted_e, top=e_top)
+        axs.flatten()[1].set_ylim(bottom=0.1, top=e_top)
         if highlight == 'matches':
             # Skipped while still 0 (no valid match values yet), to avoid a zero-height axis
             if max_match_q > 0:
