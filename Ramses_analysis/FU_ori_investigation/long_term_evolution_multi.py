@@ -96,7 +96,7 @@ axs.flatten()[2].tick_params(axis='both', direction='in', top=True, right=True)
 axs.flatten()[1].set_ylabel('Eccentricity')
 axs.flatten()[1].set_ylim([0, 1.5])
 axs.flatten()[1].tick_params(axis='both', direction='in', top=True, right=True)
-axs.flatten()[0].set_ylabel('Semimajor Axis (AU)')
+axs.flatten()[0].set_ylabel('Separation (AU)')
 #axs.flatten()[2].set_xlabel('Time since candidate formation (yr)')
 axs.flatten()[2].set_xlabel('Simulation Time (yr)')
 axs.flatten()[0].set_ylim([5, 1e3])
@@ -105,6 +105,17 @@ axs.flatten()[0].set_ylim([5, 1e3])
 axs.flatten()[0].tick_params(axis='both', direction='in', top=True, right=True)
 
 linestyles = ['-', '--', '-.', ':']
+
+# Line colour is a gradient over candidate ID (position in sink_inds/labels).
+# 'turbo' spans the widest range of hues, so it gives the most contrast between 33 lines.
+# The ends (near-black blue and dark red) are trimmed so no line is too dark to tell apart.
+# 'viridis' or 'plasma' are colourblind-safe alternatives, with less contrast between lines.
+candidate_cmap = 'turbo'
+try:
+    cmap = matplotlib.colormaps[candidate_cmap]
+except AttributeError:
+    cmap = plt.get_cmap(candidate_cmap)
+candidate_colours = cmap(np.linspace(0.05, 0.95, len(sink_inds)))
 
 label_it = -1
 for sink_ind in sink_inds:
@@ -118,7 +129,8 @@ for sink_ind in sink_inds:
                 file_open.close()
                 
                 if plot_windows == True:
-                    plot_colour = None
+                    plot_colour = candidate_colours[label_it]
+                    first_window = True
                     for time_window in plot_window[str(sink_ind)]:
                         start_ind = np.argmin(abs(np.array(smooth_t)-time_window[0]))
                         end_ind = np.argmin(abs(np.array(smooth_t)-time_window[1]))
@@ -136,11 +148,11 @@ for sink_ind in sink_inds:
                         else:
                             linestyle='-'
                         
-                        if plot_colour == None:
-                            p = axs.flatten()[2].plot(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_q)[start_ind:end_ind], alpha=alpha_val, label=label, ls=line_style)
-                            axs.flatten()[1].plot(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_e)[start_ind:end_ind], alpha=alpha_val, ls=line_style)
-                            axs.flatten()[0].semilogy(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_sep)[start_ind:end_ind], alpha=alpha_val, ls=line_style)
-                            plot_colour = p[-1].get_color()
+                        if first_window:
+                            axs.flatten()[2].plot(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_q)[start_ind:end_ind], alpha=alpha_val, label=label, ls=line_style, color=plot_colour)
+                            axs.flatten()[1].plot(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_e)[start_ind:end_ind], alpha=alpha_val, ls=line_style, color=plot_colour)
+                            axs.flatten()[0].semilogy(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_sep)[start_ind:end_ind], alpha=alpha_val, ls=line_style, color=plot_colour)
+                            first_window = False
                         else:
                             axs.flatten()[2].plot(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_q)[start_ind:end_ind], alpha=alpha_val, color=plot_colour, ls=line_style)
                             axs.flatten()[1].plot(np.array(smooth_t)[start_ind:end_ind], np.array(smooth_e)[start_ind:end_ind], alpha=alpha_val, color=plot_colour, ls=line_style)
@@ -161,9 +173,9 @@ for sink_ind in sink_inds:
                     else:
                         line_style='-'
                     
-                    p = axs.flatten()[2].plot(np.array(smooth_t), np.array(smooth_q), alpha=alpha_val, ls=line_style)
-                    axs.flatten()[1].plot(np.array(smooth_t), np.array(smooth_e), alpha=alpha_val, ls=line_style)
-                    axs.flatten()[0].semilogy(np.array(smooth_t), np.array(smooth_sep), alpha=alpha_val, ls=line_style, label=label)
+                    p = axs.flatten()[2].plot(np.array(smooth_t), np.array(smooth_q), alpha=alpha_val, ls=line_style, color=candidate_colours[label_it])
+                    axs.flatten()[1].plot(np.array(smooth_t), np.array(smooth_e), alpha=alpha_val, ls=line_style, color=candidate_colours[label_it])
+                    axs.flatten()[0].semilogy(np.array(smooth_t), np.array(smooth_sep), alpha=alpha_val, ls=line_style, label=label, color=candidate_colours[label_it])
             else:
                 print('reading ', pickle_file)
                 file_open = open(pickle_file, 'rb')
@@ -208,9 +220,9 @@ for sink_ind in sink_inds:
                 #    linestyle='--'
                 #else:
                 #    linestyle='-'
-                axs.flatten()[2].plot(smooth_t, smooth_q, alpha=0.25, ls=linestyle)
-                axs.flatten()[1].plot(smooth_t, smooth_e, alpha=0.25, ls=linestyle)
-                axs.flatten()[0].semilogy(smooth_t, smooth_sep, alpha=0.25, label=label, ls=linestyle)
+                axs.flatten()[2].plot(smooth_t, smooth_q, alpha=0.25, ls=linestyle, color=candidate_colours[label_it])
+                axs.flatten()[1].plot(smooth_t, smooth_e, alpha=0.25, ls=linestyle, color=candidate_colours[label_it])
+                axs.flatten()[0].semilogy(smooth_t, smooth_sep, alpha=0.25, label=label, ls=linestyle, color=candidate_colours[label_it])
                 
                 print('updating pickle')
                 file = open('/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'_high_res.pkl', 'wb')
@@ -234,7 +246,7 @@ for sink_ind in sink_inds:
                     end_it = np.argmin(abs(particle_data['time'] - end_t))
                     closes_inds = np.unique(particle_data['closest_sink'][start_it:end_it], return_index=True)[0][np.argsort(np.unique(particle_data['closest_sink'][start_it:end_it], return_index=True)[1])]
                     
-                    plot_colour = None
+                    plot_colour = candidate_colours[label_it]
                     for comp_ind in closes_inds:
                         if comp_ind == closes_inds[0]:
                             label = "Cand. " + labels[label_it]
@@ -260,15 +272,9 @@ for sink_ind in sink_inds:
                         smooth_sep = np.copy(particle_data['separation'][start_it:end_it])
                         smooth_sep[diff_inds] = np.nan
                         
-                        if plot_colour == None:
-                            p = axs.flatten()[2].plot(smooth_t, smooth_q, alpha=0.25, ls=linestyle)
-                            axs.flatten()[1].plot(smooth_t, smooth_e, alpha=0.25, ls=linestyle)
-                            axs.flatten()[0].semilogy(smooth_t, smooth_sep, alpha=0.25, label=label, ls=linestyle)
-                            plot_colour = p[-1].get_color()
-                        else:
-                            axs.flatten()[2].plot(smooth_t, smooth_q, alpha=0.25, ls=linestyle, color=plot_colour)
-                            axs.flatten()[1].plot(smooth_t, smooth_e, alpha=0.25, ls=linestyle, color=plot_colour)
-                            axs.flatten()[0].semilogy(smooth_t, smooth_sep, alpha=0.25, label=label, ls=linestyle, color=plot_colour)
+                        axs.flatten()[2].plot(smooth_t, smooth_q, alpha=0.25, ls=linestyle, color=plot_colour)
+                        axs.flatten()[1].plot(smooth_t, smooth_e, alpha=0.25, ls=linestyle, color=plot_colour)
+                        axs.flatten()[0].semilogy(smooth_t, smooth_sep, alpha=0.25, label=label, ls=linestyle, color=plot_colour)
             else:
                 closes_inds = np.unique(particle_data['closest_sink'], return_index=True)[0][np.argsort(np.unique(particle_data['closest_sink'], return_index=True)[1])]
 
@@ -278,7 +284,7 @@ for sink_ind in sink_inds:
                     particle_times = np.array(particle_data['time'])
                     match_inds = np.array([np.argmin(abs(particle_times - match_time)) for match_time in match_times[sink_ind]])
 
-                plot_colour = None
+                plot_colour = candidate_colours[label_it]
                 for comp_ind in closes_inds:
                     if comp_ind == closes_inds[0]:
                         label = "Cand. " + labels[label_it]
@@ -310,11 +316,10 @@ for sink_ind in sink_inds:
                     start_it = np.argmin(abs(particle_data['time'] - start_t))
                     end_it = np.argmin(abs(particle_data['time'] - end_t))
                     
-                    if plot_colour == None:
-                        p = axs.flatten()[2].plot(smooth_t, smooth_q, alpha=0.1, ls=linestyle, lw=0.75)
-                        axs.flatten()[1].plot(smooth_t, smooth_e, alpha=0.1, ls=linestyle, lw=0.75)
-                        axs.flatten()[0].semilogy(smooth_t, smooth_sep, alpha=0.1, ls=linestyle, lw=0.75)
-                        plot_colour = p[-1].get_color()
+                    if comp_ind == closes_inds[0]:
+                        axs.flatten()[2].plot(smooth_t, smooth_q, alpha=0.1, ls=linestyle, color=plot_colour, lw=0.75)
+                        axs.flatten()[1].plot(smooth_t, smooth_e, alpha=0.1, ls=linestyle, color=plot_colour, lw=0.75)
+                        axs.flatten()[0].semilogy(smooth_t, smooth_sep, alpha=0.1, ls=linestyle, color=plot_colour, lw=0.75)
                         if highlight == 'window':
                             axs.flatten()[2].plot(smooth_t[start_it:end_it], smooth_q[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour, lw=2)
                             axs.flatten()[1].plot(smooth_t[start_it:end_it], smooth_e[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour)
