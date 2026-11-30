@@ -109,11 +109,11 @@ linestyles = ['-', '--', '-.', ':']
 label_it = -1
 for sink_ind in sink_inds:
     label_it = label_it+1
-    pickle_file = '/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/particle_data_'+str(sink_ind)+'.pkl'
+    pickle_file = '/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/particle_data_'+str(sink_ind)+'_high_res.pkl'
     if os.path.isfile(pickle_file):
         if do_smoothing == True:
-            if os.path.isfile('/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'.pkl'):
-                file_open = open('/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'.pkl', 'rb')
+            if os.path.isfile('/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'_high_res.pkl'):
+                file_open = open('/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'_high_res.pkl', 'rb')
                 smooth_t, smooth_q, smooth_e, smooth_sep = pickle.load(file_open)
                 file_open.close()
                 
@@ -194,7 +194,8 @@ for sink_ind in sink_inds:
                     mean_t = np.mean(particle_data['time'][start_it:end_it])
                     mean_q = np.mean(mass_ratio[start_it:end_it])
                     mean_e = np.mean(particle_data['eccentricity'][start_it:end_it])
-                    mean_sep = np.mean(particle_data['semimajor_axis'][start_it:end_it])
+                    #mean_sep = np.mean(particle_data['semimajor_axis'][start_it:end_it])
+                    mean_sep = np.mean(particle_data['separation'][start_it:end_it])
                     smooth_t.append(mean_t)
                     smooth_q.append(mean_q)
                     smooth_e.append(mean_e)
@@ -212,10 +213,10 @@ for sink_ind in sink_inds:
                 axs.flatten()[0].semilogy(smooth_t, smooth_sep, alpha=0.25, label=label, ls=linestyle)
                 
                 print('updating pickle')
-                file = open('/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'.pkl', 'wb')
+                file = open('/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'_high_res.pkl', 'wb')
                 pickle.dump((smooth_t, smooth_q, smooth_e, smooth_sep), file)
                 file.close()
-                print('Finished updating pickle', '/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'.pkl')
+                print('Finished updating pickle', '/home/100/rlk100/gdata/RAMSES/Analysis/Long_term_evolution_pickles/smoothed_particle_data_'+str(sink_ind)+'_high_res.pkl')
         else:
             print('reading ', pickle_file)
             file_open = open(pickle_file, 'rb')
@@ -255,7 +256,8 @@ for sink_ind in sink_inds:
                         smooth_q[diff_inds] = np.nan
                         smooth_e = np.copy(particle_data['eccentricity'][start_it:end_it])
                         smooth_e[diff_inds] = np.nan
-                        smooth_sep = np.copy(particle_data['semimajor_axis'][start_it:end_it])
+                        #smooth_sep = np.copy(particle_data['semimajor_axis'][start_it:end_it])
+                        smooth_sep = np.copy(particle_data['separation'][start_it:end_it])
                         smooth_sep[diff_inds] = np.nan
                         
                         if plot_colour == None:
@@ -299,7 +301,8 @@ for sink_ind in sink_inds:
                     smooth_q[diff_inds] = np.nan
                     smooth_e = np.copy(particle_data['eccentricity'])
                     smooth_e[diff_inds] = np.nan
-                    smooth_sep = np.copy(particle_data['semimajor_axis'])
+                    #smooth_sep = np.copy(particle_data['semimajor_axis'])
+                    smooth_sep = np.copy(particle_data['separation'])
                     smooth_sep[diff_inds] = np.nan
                     time_window = plot_window[str(sink_ind)][0]
                     start_t = time_window[0]
