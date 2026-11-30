@@ -90,7 +90,8 @@ plot_windows = False
 #axs.flatten()[2].set_xlim([0, 600000])
 #axs.flatten()[2].set_xlim(left=0)
 axs.flatten()[2].set_ylabel('$M_{cand.}/M_{clos.}$')
-axs.flatten()[2].set_ylim([0, 1.25])
+axs.flatten()[2].set_ylim(bottom=0)
+#axs.flatten()[2].set_ylim([0, 1.25])
 axs.flatten()[2].tick_params(axis='both', direction='in', top=True, right=True)
 #axs.flatten()[0].axhline(y=1.6, color='k', ls='--', label="2r$_{\mathrm{acc}}$")
 axs.flatten()[1].set_ylabel('Eccentricity')
@@ -110,6 +111,10 @@ for ax in axs.flatten():
 # The y = 1 reference lines are drawn after the first candidate is plotted:
 # drawing axhline on empty axes breaks the x autoscaling
 ref_lines_drawn = False
+# Highest eccentricity and mass ratio at any match time, across all candidates.
+# In 'matches' mode these set the upper y limits of those panels.
+max_match_e = 0
+max_match_q = 0
 
 linestyles = ['-', '--', '-.', ':']
 
@@ -284,6 +289,10 @@ for sink_ind in sink_inds:
                     # (match times are yr since sink formation, like particle_data['time'])
                     particle_times = np.array(particle_data['time'])
                     match_inds = np.array([np.argmin(abs(particle_times - match_time)) for match_time in match_times[sink_ind]])
+                    match_e = np.array(particle_data['eccentricity'])[match_inds]
+                    match_q = np.array(particle_data['mass'])[match_inds]/np.array(particle_data['closest_mass'])[match_inds]
+                    max_match_e = np.nanmax([max_match_e, np.nanmax(match_e)])
+                    max_match_q = np.nanmax([max_match_q, np.nanmax(match_q)])
 
                 plot_colour = None
                 for comp_ind in closes_inds:
@@ -346,6 +355,12 @@ for sink_ind in sink_inds:
                             axs.flatten()[1].plot(smooth_t[match_inds], smooth_e[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
                             axs.flatten()[0].plot(smooth_t[match_inds], smooth_sep[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
 
+        if highlight == 'matches':
+            # Skipped while still 0 (no valid match values yet), to avoid a zero-height axis
+            if max_match_e > 0:
+                axs.flatten()[1].set_ylim(top=max_match_e)
+            if max_match_q > 0:
+                axs.flatten()[2].set_ylim(top=max_match_q)
         if ref_lines_drawn == False:
             # Reference lines at eccentricity = 1 and mass ratio = 1
             axs.flatten()[1].axhline(y=1, color='k', ls='--', lw=0.5)
