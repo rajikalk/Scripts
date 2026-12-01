@@ -231,7 +231,7 @@ print('Saved figure with Bondi radius')
 sys.stdout.flush()
 
 #------------------------------------------------------
-# Figure 3: Mach number of the gas in the measuring sphere (relative to the sink), with separation
+# Figure 3: Mach number |v_gas|/c_s of the gas in the measuring sphere, with separation
 fig, axs = plt.subplots(ncols=4, nrows=1, figsize=(two_col_width, 0.6*single_col_width), sharey=True)
 plt.subplots_adjust(hspace=-0.61)
 plt.subplots_adjust(wspace=0.0)
@@ -267,7 +267,7 @@ for event_it in event_IDS:
         plt.setp(axes_1_twin.get_yticklabels(), visible=False)
     style_panel(ax, event_it, start_time, end_time)
     if event_it == 2:
-        add_legend(ax, handles, r"Mach number, $|v_{\rm gas} - v_{\rm sink}|/c_s$ ("+estimator_label+")")
+        add_legend(ax, handles, r"Mach number, $|v_{\rm gas}|/c_s$ ("+estimator_label+")")
 
 fig.savefig("Mach_Event_multi_rad_"+args.plot_estimator+".png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
 print('Saved figure with Mach number')

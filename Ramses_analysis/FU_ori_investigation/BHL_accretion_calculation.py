@@ -17,6 +17,8 @@ Pickle format (format_version 2), used for both the per-rank pickles
     "Bondi_radius"       : (N, 3) 2 G M / (cs^2 + v^2) [au]
     "Rel_speed"          : (N, 3) speed of the gas in the measuring sphere relative to the sink, v in the
                            formulas above (definition set by Rel_vel_method) [km/s]
+    "Mach"               : (N, 3) estimators of the per-cell Mach number |v_gas| / c_s in the measuring
+                           sphere (gas speed in the simulation frame, not relative to the sink)
     "Density"            : list of N arrays, per-cell density in the sphere [g/cm^3]
     "Rel_kep"            : list of N arrays, per-cell v_tan / v_kep in the sphere
 Snapshots are sorted by Time and unique by File.
@@ -41,7 +43,7 @@ if rank == 0:
     print("size =", size)
 
 ESTIMATORS = ["mean", "median", "mass_weighted"]
-ARRAY_KEYS = ["BHL_Acc_acc_low", "BHL_Acc_acc_high", "Bondi_radius", "Rel_speed"]   # (N, 3)
+ARRAY_KEYS = ["BHL_Acc_acc_low", "BHL_Acc_acc_high", "Bondi_radius", "Rel_speed", "Mach"]   # (N, 3)
 LIST_KEYS = ["Density", "Rel_kep"]                                      # ragged, one array per snapshot
 META_KEYS = ["Measuring_radius_au", "Rel_vel_method"]
 
@@ -215,6 +217,8 @@ def calculate_bhl(ds, fn):
     # Estimators [mean, median, mass-weighted]
     density_est = estimators(density, gas_mass)
     sound_speed_est = estimators(sound_speed, gas_mass)
+    gas_speed = np.sqrt(np.sum(gas_vel**2, axis=0))
+    mach_est = estimators(gas_speed/sound_speed, gas_mass)   # per-cell Mach number |v_gas|/c_s
     if args.rel_vel_method == 'cell':
         rel_speed_est = estimators(rel_speed_cells, gas_mass)
     else:
@@ -230,6 +234,7 @@ def calculate_bhl(ds, fn):
     return {"File": os.path.relpath(fn, sim_data_dir), "Time": time_val,
             "BHL_Acc_acc_low": bhl_alpha_1, "BHL_Acc_acc_high": 2*bhl_alpha_1,
             "Bondi_radius": bondi_radius, "Rel_speed": rel_speed_est/1.e5,   # cm/s -> km/s
+            "Mach": mach_est,
             "Density": density, "Rel_kep": rel_kep}
 
 if len(files) > 0:
