@@ -19,9 +19,12 @@ Pickle format (format_version 2), used for both the per-rank pickles
                            formulas above (definition set by Rel_vel_method) [km/s]
     "Mach"               : (N, 3) estimators of the per-cell Mach number |v_gas| / c_s in the measuring
                            sphere (gas speed in the simulation frame, not relative to the sink)
+    "Mach_rel"           : (N, 3) estimators of the per-cell Mach number |v_gas - v_sink| / c_s in the
+                           measuring sphere (gas speed relative to the sink)
     "Density"            : list of N arrays, per-cell density in the sphere [g/cm^3]
     "Rel_kep"            : list of N arrays, per-cell v_tan / v_kep in the sphere
-Snapshots are sorted by Time and unique by File.
+Snapshots are sorted by Time and unique by File. A snapshot with any (N, 3) key missing or all-NaN
+(e.g. made before that key was added) is recomputed on the next run.
 """
 import glob
 import sys
@@ -43,7 +46,7 @@ if rank == 0:
     print("size =", size)
 
 ESTIMATORS = ["mean", "median", "mass_weighted"]
-ARRAY_KEYS = ["BHL_Acc_acc_low", "BHL_Acc_acc_high", "Bondi_radius", "Rel_speed", "Mach"]   # (N, 3)
+ARRAY_KEYS = ["BHL_Acc_acc_low", "BHL_Acc_acc_high", "Bondi_radius", "Rel_speed", "Mach", "Mach_rel"]   # (N, 3)
 LIST_KEYS = ["Density", "Rel_kep"]                                      # ragged, one array per snapshot
 META_KEYS = ["Measuring_radius_au", "Rel_vel_method"]
 
@@ -87,8 +90,13 @@ def check_meta(d, path):
                              " but this run uses " + str(empty_bhl_dict()[key]) +
                              ". Run in a separate directory or remove the old pickles.")
 
+def entry_complete(d, i):
+    """True if snapshot i of d has a value for every (N, 3) key (keys added later are missing or all-NaN)."""
+    return all(key in d and not np.all(np.isnan(np.asarray(d[key][i], dtype=float))) for key in ARRAY_KEYS)
+
 def merge_bhl_dicts(dicts):
-    """Combine dicts snapshot-by-snapshot, unique by File (later dicts win), sorted by Time."""
+    """Combine dicts snapshot-by-snapshot, unique by File, sorted by Time.
+    For a repeated File, a complete entry beats an incomplete one; otherwise later dicts win."""
     merged = empty_bhl_dict()
     for d in dicts:
         if d is not None:
@@ -99,6 +107,8 @@ def merge_bhl_dicts(dicts):
         if d is None:
             continue
         for i, fname in enumerate(d["File"]):
+            if fname in entries and entry_complete(*entries[fname]) and not entry_complete(d, i):
+                continue
             entries[fname] = (d, i)
     order = sorted(entries, key=lambda f: entries[f][0]["Time"][entries[f][1]])
     merged["File"] = order
@@ -146,7 +156,7 @@ for pickle_file in existing_pickles:
     d = load_bhl_pickle(pickle_file)
     if d is not None:
         check_meta(d, pickle_file)
-        done_files.update(d["File"])
+        done_files.update(fname for i, fname in enumerate(d["File"]) if entry_complete(d, i))
 
 # This rank keeps appending to its own pickle (if it is in the current format)
 my_dict = empty_bhl_dict()
@@ -156,7 +166,7 @@ if os.path.exists(rank_pickle):
         for key in ["File", "Time"] + ARRAY_KEYS + LIST_KEYS:
             if key in d:
                 my_dict[key] = list(d[key])
-            else:   # key added after this pickle was made (e.g. Rel_speed)
+            else:   # key added after this pickle was made (e.g. Rel_speed, Mach_rel)
                 my_dict[key] = [[np.nan]*len(ESTIMATORS)]*len(d["File"])
 
 files = [fn for fn in all_files if os.path.relpath(fn, sim_data_dir) not in done_files]
@@ -218,7 +228,8 @@ def calculate_bhl(ds, fn):
     density_est = estimators(density, gas_mass)
     sound_speed_est = estimators(sound_speed, gas_mass)
     gas_speed = np.sqrt(np.sum(gas_vel**2, axis=0))
-    mach_est = estimators(gas_speed/sound_speed, gas_mass)   # per-cell Mach number |v_gas|/c_s
+    mach_est = estimators(gas_speed/sound_speed, gas_mass)              # per-cell Mach number |v_gas|/c_s
+    mach_rel_est = estimators(rel_speed_cells/sound_speed, gas_mass)    # per-cell Mach number |v_gas - v_sink|/c_s
     if args.rel_vel_method == 'cell':
         rel_speed_est = estimators(rel_speed_cells, gas_mass)
     else:
@@ -234,7 +245,7 @@ def calculate_bhl(ds, fn):
     return {"File": os.path.relpath(fn, sim_data_dir), "Time": time_val,
             "BHL_Acc_acc_low": bhl_alpha_1, "BHL_Acc_acc_high": 2*bhl_alpha_1,
             "Bondi_radius": bondi_radius, "Rel_speed": rel_speed_est/1.e5,   # cm/s -> km/s
-            "Mach": mach_est,
+            "Mach": mach_est, "Mach_rel": mach_rel_est,
             "Density": density, "Rel_kep": rel_kep}
 
 if len(files) > 0:

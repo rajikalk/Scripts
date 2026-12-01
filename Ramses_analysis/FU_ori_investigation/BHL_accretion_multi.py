@@ -12,6 +12,7 @@ import pickle
 import matplotlib.pyplot as plt
 from matplotlib.colors import to_rgba
 from matplotlib.ticker import NullFormatter
+from matplotlib.lines import Line2D
 import os
 
 plt.rcParams.update({
@@ -21,7 +22,7 @@ plt.rcParams.update({
     })
 
 ESTIMATORS = ["mean", "median", "mass_weighted"]
-ARRAY_KEYS = ["BHL_Acc_acc_low", "BHL_Acc_acc_high", "Bondi_radius", "Rel_speed", "Mach"]
+ARRAY_KEYS = ["BHL_Acc_acc_low", "BHL_Acc_acc_high", "Bondi_radius", "Rel_speed", "Mach", "Mach_rel"]
 LIST_KEYS = ["Density", "Rel_kep"]
 
 #-----------------------------------------------------
@@ -41,13 +42,20 @@ def load_bhl_pickle(path):
     print("WARNING: skipping", path, "- old pickle format (BHL arrays were mis-sorted). Rerun BHL_accretion_calculation.py")
     return None
 
+def entry_complete(d, i):
+    """True if snapshot i of d has a value for every (N, 3) key (keys added later are missing or all-NaN)."""
+    return all(key in d and not np.all(np.isnan(np.asarray(d[key][i], dtype=float))) for key in ARRAY_KEYS)
+
 def merge_bhl_dicts(dicts):
-    """Combine dicts snapshot-by-snapshot, unique by File (later dicts win), sorted by Time."""
+    """Combine dicts snapshot-by-snapshot, unique by File, sorted by Time.
+    For a repeated File, a complete entry beats an incomplete one; otherwise later dicts win."""
     entries = {}
     for d in dicts:
         if d is None:
             continue
         for i, fname in enumerate(d["File"]):
+            if fname in entries and entry_complete(*entries[fname]) and not entry_complete(d, i):
+                continue
             entries[fname] = (d, i)
     if len(entries) == 0:
         return None
@@ -236,7 +244,8 @@ print('Saved figure with Bondi radius')
 sys.stdout.flush()
 
 #------------------------------------------------------
-# Figure 3: Mach number |v_gas|/c_s of the gas in the measuring sphere, with separation
+# Figure 3: Mach number of the gas in the measuring sphere, with separation.
+# Solid: |v_gas - v_sink|/c_s (relative to the sink), dashed: |v_gas|/c_s (simulation frame)
 fig, axs = plt.subplots(ncols=4, nrows=1, figsize=(two_col_width, 0.6*single_col_width), sharey=True)
 plt.subplots_adjust(hspace=-0.61)
 plt.subplots_adjust(wspace=0.0)
@@ -251,9 +260,12 @@ for event_it in event_IDS:
         if save_dict is None:
             continue
         colour = colours[Radii.index(rad)]
-        lns = ax.semilogy(save_dict["Time"], save_dict["Mach"][:, est_ind], color=colour, ls='-', lw=1, label="r = "+str(rad)+" au")
+        lns = ax.semilogy(save_dict["Time"], save_dict["Mach_rel"][:, est_ind], color=colour, ls='-', lw=1, label="r = "+str(rad)+" au")
+        ax.semilogy(save_dict["Time"], save_dict["Mach"][:, est_ind], color=colour, ls='--', lw=0.8, alpha=0.6)
         handles.append(lns[0])
 
+    handles.append(Line2D([], [], color='grey', ls='-', lw=1, label=r"$|v_{\rm gas}-v_{\rm sink}|/c_s$"))
+    handles.append(Line2D([], [], color='grey', ls='--', lw=0.8, alpha=0.6, label=r"$|v_{\rm gas}|/c_s$"))
     hline = ax.axhline(1, ls=':', color='k', alpha=0.7, lw=1, label=r"$\mathcal{M}$ = 1")
     handles.append(hline)
 
@@ -272,7 +284,7 @@ for event_it in event_IDS:
         plt.setp(axes_1_twin.get_yticklabels(), visible=False)
     style_panel(ax, event_it, start_time, end_time)
     if event_it == 2:
-        add_legend(ax, handles, r"Mach number, $|v_{\rm gas}|/c_s$ ("+estimator_label+")")
+        add_legend(ax, handles, "Mach number ("+estimator_label+")")
 
 fig.savefig("Mach_Event_multi_rad_"+args.plot_estimator+".png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
 print('Saved figure with Mach number')
