@@ -129,6 +129,16 @@ def calculate_rel_speed(ds, fn):
     sink_vel = np.array([ds.r["gas", "sink_particle_vel"+ax].in_cgs().value for ax in 'xyz'])
     sink_mass = ds.r["gas", "sink_particle_mass"].in_cgs().value
 
+    # Sink 45 may not have formed yet in early outputs (sink ids are 0..N_sinks-1),
+    # and we need at least one other sink to find a companion
+    n_sinks = len(sink_mass)
+    if n_sinks <= sink_id:
+        print("Skipping", fn, "- sink", sink_id, "does not exist yet (only", n_sinks, "sinks)")
+        return None
+    if n_sinks < 2:
+        print("Skipping", fn, "- no companion sink for sink", sink_id)
+        return None
+
     # Nearest sink to sink 45
     separations = np.sqrt(np.sum((sink_pos - sink_pos[:, [sink_id]])**2, axis=0))
     separations[sink_id] = np.inf
@@ -161,10 +171,14 @@ if len(files) > 0:
         sys.stdout.flush()
         ds = yt.load(fn, units_override=units_override)
         result = calculate_rel_speed(ds, fn)
+        del ds
+        gc.collect()
+        if result is None:
+            sys.stdout.flush()
+            continue
         for key in result.keys():
             my_dict[key].append(result[key])
-        del ds, result
-        gc.collect()
+        del result
 
         save_pickle(merge_dicts([my_dict]), rank_pickle)
         print("RANK "+str(rank)+": DONE FILE", files.index(fn), "OF", len(files))

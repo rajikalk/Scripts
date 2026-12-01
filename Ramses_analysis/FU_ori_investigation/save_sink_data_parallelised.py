@@ -7,6 +7,7 @@ import os
 import my_ramses_module as mym
 from mpi4py.MPI import COMM_WORLD as CW
 import pickle
+import argparse
 from pyramses import rsink
 import yt.units
 from yt.units import g, s, cm, Lsun
@@ -24,13 +25,36 @@ size = CW.Get_size()
 if rank == 0:
     print("size =", size)
 
-zoom_directory = "/home/100/rlk100/rlk/RAMSES/Zoom-in/"
-Sim_dirs = [x[0] for x in os.walk(zoom_directory)]
-Cleaned_dirs = []
-for sim_dir in Sim_dirs:
-    if sim_dir[-4:] == 'data':
-        Cleaned_dirs.append(sim_dir)
-del Sim_dirs
+parser = argparse.ArgumentParser()
+parser.add_argument("-data_dirs", "--data_directories", nargs='+',
+                    default=['/home/100/rlk100/gdata/RAMSES/Zoom-in_CPH_sims/Sink_45/Level_19/Level_20/data/'],
+                    help="Data directories whose stars.dat to read (one pickle each). Pass "
+                         "/home/100/rlk100/rlk/RAMSES/Zoom-in/ with -walk to process every */data directory under it, as before.")
+parser.add_argument("-walk", "--walk_directories", action='store_true',
+                    help="Treat the -data_dirs entries as top directories and process every */data directory beneath them")
+args = parser.parse_args()
+
+if args.walk_directories:
+    Cleaned_dirs = []
+    for top_dir in args.data_directories:
+        for sim_dir in [x[0] for x in os.walk(top_dir)]:
+            if sim_dir[-4:] == 'data':
+                Cleaned_dirs.append(sim_dir)
+else:
+    Cleaned_dirs = [os.path.join(d, '') for d in args.data_directories]
+if rank == 0:
+    print("Processing", len(Cleaned_dirs), "data directories:", Cleaned_dirs)
+
+# Per-snapshot vectors, stored as (N, 3) arrays (positions in au, velocities in km/s)
+VECTOR_KEYS = ['position', 'velocity', 'closest_position', 'closest_velocity', 'relative_velocity']
+
+def new_particle_data():
+    particle_data = {}
+    for key in ['time', 'mass', 'mdot', 'separation', 'eccentricity', 'closest_sink', 'closest_mass', 'closest_mdot', 'semimajor_axis']:
+        particle_data[key] = np.array([])
+    for key in VECTOR_KEYS:
+        particle_data[key] = np.empty((0, 3))
+    return particle_data
 
 save_dir_top = "./"
 
@@ -66,6 +90,7 @@ for path in Cleaned_dirs:
         print("Updating pickle for sim", path, "on rank", rank)
 
         updating = False
+        loaded_sink_data = None   # so nothing is carried over from the previous directory
         
         if os.path.isfile(save_dir + pickle_name):
             try:
@@ -99,17 +124,7 @@ for path in Cleaned_dirs:
                 #del loaded_sink_data
         else:
             updating = True
-            particle_data = {}
-            particle_data.update({'time':np.array([])})
-            particle_data.update({'mass':np.array([])})
-            particle_data.update({'mdot':np.array([])})
-            particle_data.update({'separation':np.array([])})
-            particle_data.update({'eccentricity':np.array([])})
-            particle_data.update({'closest_sink':np.array([])})
-            particle_data.update({'closest_mass':np.array([])})
-            particle_data.update({'closest_mdot':np.array([])})
-            particle_data.update({'semimajor_axis':np.array([])})
-            particle_data.update({'relative_velocity':np.array([])})
+            particle_data = new_particle_data()
             try:
                 print("Loading sink particle data")
                 loaded_sink_data = rsink(datadir=path, all=True)
@@ -122,6 +137,20 @@ for path in Cleaned_dirs:
             counter = 0
             sink_form_time = 0
             
+        # Pickles made before positions/velocities were saved have to be rebuilt from the first snapshot
+        if 'particle_data' in locals() and any(np.shape(particle_data.get(key, []))[1:] != (3,) for key in VECTOR_KEYS):
+            print(save_dir + pickle_name, "has no sink positions/velocities saved - rebuilding it from the first snapshot")
+            if loaded_sink_data is None:
+                try:
+                    loaded_sink_data = rsink(datadir=path, all=True)
+                except:
+                    print("NO SINK DATA FOR", path, "ON RANK", rank)
+            if loaded_sink_data is not None:
+                particle_data = new_particle_data()
+                counter = 0
+                sink_form_time = 0
+                updating = True
+
         if updating == True:
             loaded_sink_data = loaded_sink_data[counter:]
 
@@ -275,6 +304,12 @@ for path in Cleaned_dirs:
                     
                         CoM_vel = (velocity*particle_mass + other_vel*other_mass)/(particle_mass + other_mass)
                         
+                        particle_data['position'] = np.vstack([particle_data['position'], position.in_units('au').value])
+                        particle_data['velocity'] = np.vstack([particle_data['velocity'], velocity.in_units('km/s').value])
+                        particle_data['closest_position'] = np.vstack([particle_data['closest_position'], other_pos.in_units('au').value])
+                        particle_data['closest_velocity'] = np.vstack([particle_data['closest_velocity'], other_vel.in_units('km/s').value])
+                        particle_data['relative_velocity'] = np.vstack([particle_data['relative_velocity'], (other_vel - velocity).in_units('km/s').value])
+
                         Cand_vel_rel_to_com = velocity - CoM_vel
                         Other_vel_rel_to_com = other_vel - CoM_vel
                         
@@ -298,6 +333,8 @@ for path in Cleaned_dirs:
                     else:
                         e = np.nan
                         semimajor_a = np.nan
+                        for key in VECTOR_KEYS:
+                            particle_data[key] = np.vstack([particle_data[key], np.full(3, np.nan)])
                     particle_data['eccentricity'] = np.append(particle_data['eccentricity'], e)
                     particle_data['semimajor_axis'] = np.append(particle_data['semimajor_axis'], semimajor_a)
                 
