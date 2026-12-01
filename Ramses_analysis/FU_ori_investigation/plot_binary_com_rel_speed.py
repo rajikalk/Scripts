@@ -1,0 +1,248 @@
+#!/usr/bin/env python
+"""
+Plot, against time, speeds measured relative to the centre of mass (CoM) of sink 45 and its
+nearest companion in the Sink 45 Level 20 zoom-in:
+  - the bulk gas velocity in a sphere around the CoM, |v_gas,bulk - v_CoM|, from the pickles
+    written by binary_com_gas_rel_speed.py (CoM_gas_rel_speed.pkl and/or the per-rank
+    CoM_gas_rel_speed_<rank>.pkl, merged here),
+  - the speeds of sink 45 and its companion relative to the CoM, |v_sink - v_CoM|, computed from
+    the sink pickle written by save_sink_data_parallelised.py (particle_data_45_20.pkl), which
+    holds both sinks' masses and velocities for every sink snapshot.
+
+Figures:
+  CoM_rel_speed_events_<estimator>.png : one panel per burst event, separation on a twin axis
+  CoM_rel_speed_all_<estimator>.png    : the whole run
+
+Example:
+  python plot_binary_com_rel_speed.py -gas_dir /path/to/CoM_gas_rel_speed/pickles/ -sink_pickle /path/to/particle_data_45_20.pkl
+"""
+import glob
+import os
+import sys
+import argparse
+import pickle
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Arial"],
+    "mathtext.fontset": "stixsans"  # Force math to use a sans-serif look
+    })
+
+ESTIMATORS = ["mean", "median", "mass_weighted"]
+GAS_SAVE_NAME = "CoM_gas_rel_speed"
+SINK_PICKLE_DEFAULTS = ["./particle_data_45_20.pkl",
+                        "/home/100/rlk100/gdata/RAMSES/Analysis/Sink_pickles/Resolution_study/particle_data_45_20.pkl"]
+
+parser = argparse.ArgumentParser()
+parser.add_argument("-gas_dir", "--gas_pickle_directory", default='./', type=str,
+                    help="Directory holding the pickles from binary_com_gas_rel_speed.py")
+parser.add_argument("-sink_pickle", "--sink_pickle", default=None, type=str,
+                    help="Sink pickle from save_sink_data_parallelised.py (default: first of " + ", ".join(SINK_PICKLE_DEFAULTS) + " that exists)")
+parser.add_argument("-est", "--plot_estimator", default='mass_weighted', choices=ESTIMATORS,
+                    help="Bulk gas velocity estimator to plot as the line (the band spans all three)")
+parser.add_argument('files', nargs='*')
+args = parser.parse_args()
+
+#------------------------------------------------------
+SINK_ID = 45
+
+#------------------------------------------------------
+# Gas pickles from binary_com_gas_rel_speed.py
+def load_gas_pickles(directory):
+    """Merge CoM_gas_rel_speed.pkl and the per-rank pickles: unique by File (later wins), sorted by Time."""
+    directory = os.path.join(directory, '')
+    paths = ([directory+GAS_SAVE_NAME+'.pkl'] if os.path.exists(directory+GAS_SAVE_NAME+'.pkl') else []) \
+            + sorted(glob.glob(directory+GAS_SAVE_NAME+"_*.pkl"))
+    entries = {}
+    radii = set()
+    for path in paths:
+        with open(path, 'rb') as file_open:
+            d = pickle.load(file_open)
+        radii.add(d["Measuring_radius_au"])
+        for i, fname in enumerate(d["File"]):
+            entries[fname] = (d, i)
+    if len(radii) > 1:
+        raise SystemExit("ERROR: gas pickles in " + directory + " were made with different sphere radii " + str(sorted(radii)))
+    print("Read", len(paths), "gas pickle(s) from", directory, "with", len(entries), "outputs")
+    if len(entries) == 0:
+        return None
+    order = sorted(entries, key=lambda f: entries[f][0]["Time"][entries[f][1]])
+    return {"Measuring_radius_au": radii.pop(),
+            "File": order,
+            "Time": np.array([entries[f][0]["Time"][entries[f][1]] for f in order], dtype=float),
+            "Rel_speed": np.array([entries[f][0]["Rel_speed"][entries[f][1]] for f in order], dtype=float).reshape(-1, len(ESTIMATORS)),
+            "Companion_id": np.array([entries[f][0]["Companion_id"][entries[f][1]] for f in order], dtype=int)}
+
+#------------------------------------------------------
+# Sink pickle from save_sink_data_parallelised.py
+def load_sink_data(path):
+    """CoM-relative speeds of sink 45 and its nearest sink, for every snapshot in the sink pickle."""
+    if path is None:
+        path = next((p for p in SINK_PICKLE_DEFAULTS if os.path.exists(p)), None)
+    if path is None or not os.path.exists(path):
+        print("WARNING: no sink pickle found (looked for", path if path else " and ".join(SINK_PICKLE_DEFAULTS) + ")")
+        print("         Plotting gas only. Make it with save_sink_data_parallelised.py, or pass -sink_pickle")
+        return None
+    with open(path, 'rb') as file_open:
+        particle_data, counter, sink_ind, sink_form_time = pickle.load(file_open)
+    if 'closest_velocity' not in particle_data:
+        raise SystemExit("ERROR: " + path + " has no sink velocities - rerun the updated save_sink_data_parallelised.py to rebuild it")
+    if int(sink_ind) != SINK_ID:
+        print("WARNING:", path, "is for sink", sink_ind, "not sink", SINK_ID)
+    keys = ['time', 'mass', 'closest_mass', 'velocity', 'closest_velocity', 'separation', 'closest_sink']
+    n = min(len(particle_data[key]) for key in keys)   # guard against a pickle saved mid-update
+    time = np.asarray(particle_data['time'], dtype=float)[:n]
+    mass = np.asarray(particle_data['mass'], dtype=float)[:n, None]
+    closest_mass = np.asarray(particle_data['closest_mass'], dtype=float)[:n, None]
+    vel = np.asarray(particle_data['velocity'], dtype=float)[:n]                   # km/s
+    closest_vel = np.asarray(particle_data['closest_velocity'], dtype=float)[:n]   # km/s
+    com_vel = (vel*mass + closest_vel*closest_mass)/(mass + closest_mass)
+    order = np.argsort(time, kind='stable')
+    print("Read", path, "with", n, "sink snapshots")
+    return {"Time": time[order],
+            "Sink_rel_speed": np.sqrt(np.sum((vel - com_vel)**2, axis=1))[order],
+            "Companion_rel_speed": np.sqrt(np.sum((closest_vel - com_vel)**2, axis=1))[order],
+            "Separation": np.asarray(particle_data['separation'], dtype=float)[:n][order],
+            "Companion_id": np.asarray(particle_data['closest_sink'], dtype=float)[:n][order].astype(int)}
+
+#------------------------------------------------------
+gas_data = load_gas_pickles(args.gas_pickle_directory)
+sink_data = load_sink_data(args.sink_pickle)
+if gas_data is None and sink_data is None:
+    raise SystemExit("ERROR: no gas pickles and no sink data found - nothing to plot")
+if sink_data is not None:
+    companions, first_inds = np.unique(sink_data["Companion_id"], return_index=True)
+    print("Nearest sink(s) to sink", SINK_ID, "in the sink data:", companions[np.argsort(first_inds)])
+
+#------------------------------------------------------
+#Ploting parameters
+two_col_width = 7.20472 #inches
+single_col_width = 3.50394 #inches
+page_height = 10.62472 #inches
+font_size = 9
+
+time_bounds = [[3800, 4900],[5575, 5700], [6580, 6720], [7295, 7365], [7850, 7900]]
+event_IDS = [2, 3, 4, 5]
+est_ind = ESTIMATORS.index(args.plot_estimator)
+estimator_label = args.plot_estimator.replace('_', '-')
+sink_colour, companion_colour, gas_colour = 'tab:blue', 'tab:orange', 'k'
+
+def plot_speeds(ax, t_min, t_max):
+    """Draw every speed inside [t_min, t_max] on ax, plus separation on a twin axis. Returns (handles, twin)."""
+    handles = []
+    if gas_data is not None:
+        win = (gas_data["Time"] >= t_min) & (gas_data["Time"] <= t_max)
+        ax.fill_between(gas_data["Time"][win], np.min(gas_data["Rel_speed"][win], axis=1), np.max(gas_data["Rel_speed"][win], axis=1),
+                        color=gas_colour, alpha=0.15, linewidth=0)
+        ln = ax.semilogy(gas_data["Time"][win], gas_data["Rel_speed"][win, est_ind], color=gas_colour, ls='-', lw=1,
+                         label="Gas bulk ("+str(int(round(gas_data["Measuring_radius_au"])))+" au, "+estimator_label+")")
+        handles.append(ln[0])
+    twin = None
+    if sink_data is not None:
+        win = (sink_data["Time"] >= t_min) & (sink_data["Time"] <= t_max)
+        ln = ax.semilogy(sink_data["Time"][win], sink_data["Sink_rel_speed"][win], color=sink_colour, lw=0.8, label="Sink "+str(SINK_ID))
+        handles.append(ln[0])
+        ln = ax.semilogy(sink_data["Time"][win], sink_data["Companion_rel_speed"][win], color=companion_colour, lw=0.8, label="Companion")
+        handles.append(ln[0])
+        # Mark the times the nearest sink changes
+        changes = np.where(np.diff(sink_data["Companion_id"]) != 0)[0] + 1
+        changes = changes[(sink_data["Time"][changes] >= t_min) & (sink_data["Time"][changes] <= t_max)]
+        for ind in changes:
+            ax.axvline(sink_data["Time"][ind], color='r', ls=':', lw=0.8)
+        if len(changes) > 0:
+            handles.append(Line2D([], [], color='r', ls=':', lw=0.8, label="Companion changes"))
+        twin = ax.twinx()
+        ln = twin.plot(sink_data["Time"][win], sink_data["Separation"][win], ls='--', color='k', alpha=0.5, label="Separation")
+        handles.append(ln[0])
+        twin.tick_params(axis='y', labelsize=font_size, direction='in')
+    return handles, twin
+
+def style_axes(ax, t_min, t_max):
+    ax.set_xlabel('Time (yr)', labelpad=-0.2, fontsize=font_size)
+    ax.tick_params(axis='x', which='major', direction='in', color='k', top=True)
+    ax.tick_params(axis='y', which='both', direction='in', color='k', right=True)
+    ax.tick_params(axis='both', labelsize=font_size, labelfontfamily='sans-serif')
+    ax.set_xlim([t_min, t_max])
+
+def add_legend(ax, handles, x_anchor):
+    ax.legend(handles, [h.get_label() for h in handles], loc='upper center', bbox_to_anchor=(x_anchor, -0.25),
+              ncol=min(len(handles), 3), fontsize=font_size,
+              title=r"Speed relative to the binary CoM, $|v - v_{\rm CoM}|$", title_fontsize=font_size)
+
+def shared_ylim(axes_list, values):
+    values = np.concatenate([np.ravel(v) for v in values]) if len(values) > 0 else np.array([])
+    values = values[np.isfinite(values) & (values > 0)]
+    if len(values) > 0:
+        for ax in axes_list:
+            ax.set_ylim([0.8*np.min(values), 1.25*np.max(values)])
+
+def values_in(t_min, t_max):
+    vals = []
+    if gas_data is not None:
+        vals.append(gas_data["Rel_speed"][(gas_data["Time"] >= t_min) & (gas_data["Time"] <= t_max)])
+    if sink_data is not None:
+        win = (sink_data["Time"] >= t_min) & (sink_data["Time"] <= t_max)
+        vals += [sink_data["Sink_rel_speed"][win], sink_data["Companion_rel_speed"][win]]
+    return vals
+
+#------------------------------------------------------
+# Figure 1: one panel per burst event
+fig, axs = plt.subplots(ncols=len(event_IDS), nrows=1, figsize=(two_col_width, 0.6*single_col_width), sharey=True)
+plt.subplots_adjust(wspace=0.0)
+all_vals, twins = [], []
+for event_it in event_IDS:
+    ax = axs.flatten()[event_IDS.index(event_it)]
+    start_time, end_time = time_bounds[event_it-1]
+    handles, twin = plot_speeds(ax, start_time, end_time)
+    all_vals += values_in(start_time, end_time)
+    style_axes(ax, start_time, end_time)
+    ax.text(0.05, 0.95, "Event "+str(event_it), transform=ax.transAxes, ha='left', va='top', fontsize=font_size,
+            bbox=dict(facecolor='white', edgecolor='none', alpha=0.7, pad=1))
+    pos = ax.get_position()
+    ax.set_position([pos.x0, pos.y0, pos.width, pos.height * 0.85])
+    if event_it == event_IDS[0]:
+        ax.set_ylabel('Speed (km/s)', labelpad=-0.2, fontsize=font_size)
+        # Blank the last x-ticklabel so it doesn't overlap the first label of the next panel
+        xticks = [t for t in ax.get_xticks() if start_time <= t <= end_time]
+        ax.set_xticks(xticks)
+        ax.set_xticklabels(['{:g}'.format(t) for t in xticks[:-1]] + [''])
+        legend_handles = handles
+    if twin is not None:
+        twins.append(twin)
+        if event_it != event_IDS[-1]:
+            plt.setp(twin.get_yticklabels(), visible=False)
+        else:
+            twin.set_ylabel('Separation (au)', fontsize=font_size)
+shared_ylim(axs.flatten(), all_vals)
+if len(twins) > 0:
+    sep_vals = np.concatenate([sink_data["Separation"][(sink_data["Time"] >= time_bounds[e-1][0]) & (sink_data["Time"] <= time_bounds[e-1][1])]
+                               for e in event_IDS])
+    if len(sep_vals) > 0:
+        for twin in twins:
+            twin.set_ylim([0.8*np.min(sep_vals), 1.1*np.max(sep_vals)])   # same separation axis in every panel
+add_legend(axs.flatten()[0], legend_handles, len(event_IDS)/2)
+fig.savefig("CoM_rel_speed_events_"+args.plot_estimator+".png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
+print("Saved CoM_rel_speed_events_"+args.plot_estimator+".png")
+sys.stdout.flush()
+
+#------------------------------------------------------
+# Figure 2: the whole run
+t_all = np.concatenate(([] if gas_data is None else [gas_data["Time"]]) + ([] if sink_data is None else [sink_data["Time"]]))
+t_min, t_max = np.min(t_all), np.max(t_all)
+fig, ax = plt.subplots(figsize=(two_col_width, 0.6*single_col_width))
+handles, twin = plot_speeds(ax, t_min, t_max)
+style_axes(ax, t_min, t_max)
+ax.set_ylabel('Speed (km/s)', labelpad=-0.2, fontsize=font_size)
+shared_ylim([ax], values_in(t_min, t_max))
+for event_it in event_IDS:
+    ax.axvspan(time_bounds[event_it-1][0], time_bounds[event_it-1][1], color='grey', alpha=0.15, linewidth=0)
+if twin is not None:
+    twin.set_ylabel('Separation (au)', fontsize=font_size)
+    twin.set_yscale('log')
+add_legend(ax, handles, 0.5)
+fig.savefig("CoM_rel_speed_all_"+args.plot_estimator+".png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
+print("Saved CoM_rel_speed_all_"+args.plot_estimator+".png")
+sys.stdout.flush()
