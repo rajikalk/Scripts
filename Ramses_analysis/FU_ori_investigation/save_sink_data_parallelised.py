@@ -56,6 +56,20 @@ def new_particle_data():
         particle_data[key] = np.empty((0, 3))
     return particle_data
 
+# Everything in particle_data is saved as plain floats (no yt/unyt units, which newer unyt refuses to
+# np.append onto plain arrays) in these units:
+#   time [yr since sink formation], mass/closest_mass [Msun], mdot/closest_mdot [Msun/yr],
+#   separation/semimajor_axis/position/closest_position [au], velocities [km/s], eccentricity [-]
+def to_float(x, unit):
+    """Plain float of a yt/unyt scalar or 1-element array, in unit. Plain numbers are taken as already in unit."""
+    if hasattr(x, 'in_units'):
+        x = x.in_units(unit).value
+    return float(np.ravel(x)[0])
+
+def strip_units(particle_data):
+    """Drop any units left on arrays by pickles written with an older unyt (values are already in the units above)."""
+    return {key: np.asarray(value) for key, value in particle_data.items()}
+
 save_dir_top = "./"
 
 units_override = {"length_unit":(4.0,"pc"), "velocity_unit":(0.18, "km/s"), "time_unit":(685706129102738.9, "s")}
@@ -98,6 +112,7 @@ for path in Cleaned_dirs:
                 file_open = open(save_dir + pickle_name, 'rb')
                 particle_data, counter, sink_ind, sink_form_time = pickle.load(file_open)
                 file_open.close()
+                particle_data = strip_units(particle_data)
                 counter = int(counter)
                 print("Reading particle data")
                 loaded_sink_data = rsink(datadir=path, all=True)
@@ -111,6 +126,7 @@ for path in Cleaned_dirs:
                 file_open = open(save_dir + pickle_name, 'rb')
                 particle_data, counter, sink_ind, sink_form_time = pickle.load(file_open)
                 file_open.close()
+                particle_data = strip_units(particle_data)
                 counter = int(counter)
                 print("Reading particle data")
                 try:
@@ -260,17 +276,17 @@ for path in Cleaned_dirs:
                     if sink_form_time == 0:
                         sink_form_time = sink_data['tcreate'][sink_ind]*units['time_unit'].in_units('yr')
                     time_val = sink_data['snapshot_time']*units['time_unit'].in_units('yr') - sink_form_time
-                    particle_data['time'] = np.append(particle_data['time'], time_val)
+                    particle_data['time'] = np.append(particle_data['time'], to_float(time_val, 'yr'))
                     
                     particle_mass = yt.YTArray(sink_data['m'][np.array([sink_ind])]*units['mass_unit'].in_units('msun'), 'msun')
-                    particle_data['mass'] = np.append(particle_data['mass'], particle_mass)
+                    particle_data['mass'] = np.append(particle_data['mass'], to_float(particle_mass, 'Msun'))
                     
                     d_mass = sink_data['dm'][np.array([sink_ind])]*units['mass_unit'].in_units('msun')
                     d_time = (sink_data['snapshot_time'] - sink_data['tflush'])*units['time_unit'].in_units('yr')
                     acc_val = d_mass/d_time
                     if acc_val == 0:
                         acc_val =1.e-12
-                    particle_data['mdot'] = np.append(particle_data['mdot'], acc_val)
+                    particle_data['mdot'] = np.append(particle_data['mdot'], to_float(acc_val, 'Msun/yr'))
                     
     
                     position = yt.YTArray(np.array([sink_data['x'][sink_ind], sink_data['y'][sink_ind], sink_data['z'][sink_ind]])*units['length_unit'].in_units('au'), 'au')
@@ -281,9 +297,9 @@ for path in Cleaned_dirs:
                     sep = np.sqrt(dx**2 + dy**2 + dz**2)
                     #del dx, dy, dz
                     closest_ind = np.argsort(sep)[1]
-                    particle_data['closest_sink'] = np.append(particle_data['closest_sink'], closest_ind)
+                    particle_data['closest_sink'] = np.append(particle_data['closest_sink'], float(closest_ind))
                     separation = sep[closest_ind]
-                    particle_data['separation'] = np.append(particle_data['separation'], separation)
+                    particle_data['separation'] = np.append(particle_data['separation'], to_float(separation, 'au'))
                     #del sep
                     
                     other_mass = yt.YTArray(sink_data['m'][np.array([closest_ind])]*units['mass_unit'].in_units('msun'), 'msun')
@@ -292,8 +308,8 @@ for path in Cleaned_dirs:
                     acc_val = d_mass/d_time
                     if acc_val == 0:
                         acc_val =1.e-12
-                    particle_data['closest_mass'] = np.append(particle_data['closest_mass'], other_mass)
-                    particle_data['closest_mdot'] = np.append(particle_data['closest_mdot'], acc_val)
+                    particle_data['closest_mass'] = np.append(particle_data['closest_mass'], to_float(other_mass, 'Msun'))
+                    particle_data['closest_mdot'] = np.append(particle_data['closest_mdot'], to_float(acc_val, 'Msun/yr'))
                     
                     if np.isnan(closest_ind) == False:
                         other_pos = yt.YTArray(np.array([sink_data['x'][closest_ind], sink_data['y'][closest_ind], sink_data['z'][closest_ind]])*units['length_unit'].in_units('au'), 'au')
@@ -335,8 +351,8 @@ for path in Cleaned_dirs:
                         semimajor_a = np.nan
                         for key in VECTOR_KEYS:
                             particle_data[key] = np.vstack([particle_data[key], np.full(3, np.nan)])
-                    particle_data['eccentricity'] = np.append(particle_data['eccentricity'], e)
-                    particle_data['semimajor_axis'] = np.append(particle_data['semimajor_axis'], semimajor_a)
+                    particle_data['eccentricity'] = np.append(particle_data['eccentricity'], to_float(e, 'dimensionless'))
+                    particle_data['semimajor_axis'] = np.append(particle_data['semimajor_axis'], to_float(semimajor_a, 'au'))
                 
             #write lastest pickle
             file = open(save_dir + pickle_name, 'wb')
