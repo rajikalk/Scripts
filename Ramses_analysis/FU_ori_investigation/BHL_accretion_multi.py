@@ -141,6 +141,11 @@ def style_panel(ax, event_it, start_time, end_time):
     ax.set_position([pos.x0, pos.y0, pos.width, pos.height * 0.85])
     if event_it != 2:
         plt.setp(ax.get_yticklabels(), visible=False)
+    else:
+        # Blank the last x-ticklabel so it doesn't overlap the first label of the next panel
+        xticks = [t for t in ax.get_xticks() if start_time <= t <= end_time]
+        ax.set_xticks(xticks)
+        ax.set_xticklabels(['{:g}'.format(t) for t in xticks[:-1]] + [''])
 
 def add_legend(ax, handles, title):
     ax.legend(handles, [h.get_label() for h in handles],
