@@ -9,9 +9,12 @@ nearest companion in the Sink 45 Level 20 zoom-in:
     the sink pickle written by save_sink_data_parallelised.py (particle_data_45_20.pkl), which
     holds both sinks' masses and velocities for every sink snapshot.
 
+The gas is drawn as its mass-weighted mean (solid), mean (dotted) and median (dash-dot), with a
+shaded band spanning the three.
+
 Figures:
-  CoM_rel_speed_events_<estimator>.png : one panel per burst event, separation on a twin axis
-  CoM_rel_speed_all_<estimator>.png    : the whole run
+  CoM_rel_speed_events.png : one panel per burst event, separation on a twin axis
+  CoM_rel_speed_all.png    : the whole run
 
 Example:
   python plot_binary_com_rel_speed.py -gas_dir /path/to/CoM_gas_rel_speed/pickles/ -sink_pickle /path/to/particle_data_45_20.pkl
@@ -41,8 +44,6 @@ parser.add_argument("-gas_dir", "--gas_pickle_directory", default='./', type=str
                     help="Directory holding the pickles from binary_com_gas_rel_speed.py")
 parser.add_argument("-sink_pickle", "--sink_pickle", default=None, type=str,
                     help="Sink pickle from save_sink_data_parallelised.py (default: first of " + ", ".join(SINK_PICKLE_DEFAULTS) + " that exists)")
-parser.add_argument("-est", "--plot_estimator", default='mass_weighted', choices=ESTIMATORS,
-                    help="Bulk gas velocity estimator to plot as the line (the band spans all three)")
 parser.add_argument('files', nargs='*')
 args = parser.parse_args()
 
@@ -127,8 +128,7 @@ font_size = 9
 
 time_bounds = [[3800, 4900],[5575, 5700], [6580, 6720], [7295, 7365], [7850, 7900]]
 event_IDS = [2, 3, 4, 5]
-est_ind = ESTIMATORS.index(args.plot_estimator)
-estimator_label = args.plot_estimator.replace('_', '-')
+GAS_LINES = [("mass_weighted", "mass-weighted", '-'), ("mean", "mean", ':'), ("median", "median", '-.')]   # (estimator, label, linestyle)
 sink_colour, companion_colour, gas_colour = 'tab:blue', 'tab:orange', 'k'
 
 def plot_speeds(ax, t_min, t_max):
@@ -138,15 +138,17 @@ def plot_speeds(ax, t_min, t_max):
         win = (gas_data["Time"] >= t_min) & (gas_data["Time"] <= t_max)
         ax.fill_between(gas_data["Time"][win], np.min(gas_data["Rel_speed"][win], axis=1), np.max(gas_data["Rel_speed"][win], axis=1),
                         color=gas_colour, alpha=0.15, linewidth=0)
-        ln = ax.semilogy(gas_data["Time"][win], gas_data["Rel_speed"][win, est_ind], color=gas_colour, ls='-', lw=1,
-                         label="Gas bulk ("+str(int(round(gas_data["Measuring_radius_au"])))+" au, "+estimator_label+")")
-        handles.append(ln[0])
+        radius_label = str(int(round(gas_data["Measuring_radius_au"])))
+        for est, est_label, ls in GAS_LINES:
+            ln = ax.semilogy(gas_data["Time"][win], gas_data["Rel_speed"][win, ESTIMATORS.index(est)], color=gas_colour, ls=ls, lw=1,
+                             label="Gas bulk ("+radius_label+" au, "+est_label+")")
+            handles.append(ln[0])
     twin = None
     if sink_data is not None:
         win = (sink_data["Time"] >= t_min) & (sink_data["Time"] <= t_max)
-        ln = ax.semilogy(sink_data["Time"][win], sink_data["Sink_rel_speed"][win], color=sink_colour, lw=0.8, label="Sink "+str(SINK_ID))
+        ln = ax.semilogy(sink_data["Time"][win], sink_data["Sink_rel_speed"][win], color=sink_colour, lw=0.8, label="Candidate 3")
         handles.append(ln[0])
-        ln = ax.semilogy(sink_data["Time"][win], sink_data["Companion_rel_speed"][win], color=companion_colour, lw=0.8, label="Companion")
+        ln = ax.semilogy(sink_data["Time"][win], sink_data["Companion_rel_speed"][win], color=companion_colour, lw=0.8, label="Nearest star")
         handles.append(ln[0])
         # Mark the times the nearest sink changes
         changes = np.where(np.diff(sink_data["Companion_id"]) != 0)[0] + 1
@@ -225,8 +227,8 @@ if len(twins) > 0:
         for twin in twins:
             twin.set_ylim([0.8*np.min(sep_vals), 1.1*np.max(sep_vals)])   # same separation axis in every panel
 add_legend(axs.flatten()[0], legend_handles, len(event_IDS)/2)
-fig.savefig("CoM_rel_speed_events_"+args.plot_estimator+".png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
-print("Saved CoM_rel_speed_events_"+args.plot_estimator+".png")
+fig.savefig("CoM_rel_speed_events.png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
+print("Saved CoM_rel_speed_events.png")
 sys.stdout.flush()
 
 #------------------------------------------------------
@@ -244,6 +246,6 @@ if twin is not None:
     twin.set_ylabel('Separation (au)', fontsize=font_size)
     twin.set_yscale('log')
 add_legend(ax, handles, 0.5)
-fig.savefig("CoM_rel_speed_all_"+args.plot_estimator+".png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
-print("Saved CoM_rel_speed_all_"+args.plot_estimator+".png")
+fig.savefig("CoM_rel_speed_all.png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
+print("Saved CoM_rel_speed_all.png")
 sys.stdout.flush()
