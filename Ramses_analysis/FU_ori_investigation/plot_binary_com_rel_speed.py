@@ -48,6 +48,7 @@ args = parser.parse_args()
 
 #------------------------------------------------------
 SINK_ID = 45
+SPEED_YMIN = 0.04   # lower limit of the speed axis [km/s]
 
 #------------------------------------------------------
 # Gas pickles from binary_com_gas_rel_speed.py
@@ -177,7 +178,7 @@ def shared_ylim(axes_list, values):
     values = values[np.isfinite(values) & (values > 0)]
     if len(values) > 0:
         for ax in axes_list:
-            ax.set_ylim([0.8*np.min(values), 1.25*np.max(values)])
+            ax.set_ylim([SPEED_YMIN, max(1.25*np.max(values), 2*SPEED_YMIN)])
 
 def values_in(t_min, t_max):
     vals = []
