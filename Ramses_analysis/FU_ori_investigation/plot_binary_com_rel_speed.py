@@ -129,7 +129,7 @@ font_size = 9
 time_bounds = [[3800, 4900],[5575, 5700], [6580, 6720], [7295, 7365], [7850, 7900]]
 event_IDS = [2, 3, 4, 5]
 GAS_LINES = [("mass_weighted", "mass-weighted", '-'), ("mean", "mean", ':'), ("median", "median", '-.')]   # (estimator, label, linestyle)
-sink_colour, companion_colour, gas_colour = 'b', 'o', 'k'
+sink_colour, companion_colour, gas_colour = 'b', 'orange', 'k'
 
 def plot_speeds(ax, t_min, t_max):
     """Draw every speed inside [t_min, t_max] on ax, plus separation on a twin axis. Returns (handles, twin)."""
