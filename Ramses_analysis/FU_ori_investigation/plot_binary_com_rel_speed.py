@@ -7,14 +7,19 @@ nearest companion in the Sink 45 Level 20 zoom-in:
     CoM_gas_rel_speed_<rank>.pkl, merged here),
   - the speeds of sink 45 and its companion relative to the CoM, |v_sink - v_CoM|, computed from
     the sink pickle written by save_sink_data_parallelised.py (particle_data_45_20.pkl), which
-    holds both sinks' masses and velocities for every sink snapshot.
+    holds both sinks' masses and velocities for every sink snapshot,
+  - or, in the second set of figures, the speed of the two sinks relative to each other,
+    |v_companion - v_sink|, in place of their speeds relative to the CoM,
+  - the speed of the CoM itself in the simulation frame, |v_CoM|.
 
 The gas is drawn as its mass-weighted mean (solid), mean (dotted) and median (dash-dot), with a
 shaded band spanning the three.
 
 Figures:
-  CoM_rel_speed_events.png : one panel per burst event, separation on a twin axis
-  CoM_rel_speed_all.png    : the whole run
+  CoM_rel_speed_events.png    : one panel per burst event, separation on a twin axis
+  CoM_rel_speed_all.png       : the whole run
+  Binary_rel_speed_events.png : as above, with the sinks' mutual speed instead of their CoM-relative speeds
+  Binary_rel_speed_all.png
 
 Example:
   python plot_binary_com_rel_speed.py -gas_dir /path/to/CoM_gas_rel_speed/pickles/ -sink_pickle /path/to/particle_data_45_20.pkl
@@ -107,6 +112,8 @@ def load_sink_data(path):
     return {"Time": time[order],
             "Sink_rel_speed": np.sqrt(np.sum((vel - com_vel)**2, axis=1))[order],
             "Companion_rel_speed": np.sqrt(np.sum((closest_vel - com_vel)**2, axis=1))[order],
+            "Mutual_speed": np.sqrt(np.sum((closest_vel - vel)**2, axis=1))[order],   # |v_companion - v_sink|
+            "CoM_speed": np.sqrt(np.sum(com_vel**2, axis=1))[order],   # |v_CoM| in the simulation frame
             "Separation": np.asarray(particle_data['separation'], dtype=float)[:n][order],
             "Companion_id": np.asarray(particle_data['closest_sink'], dtype=float)[:n][order].astype(int)}
 
@@ -129,9 +136,12 @@ font_size = 9
 time_bounds = [[3800, 4900],[5575, 5700], [6580, 6720], [7295, 7365], [7850, 7900]]
 event_IDS = [2, 3, 4, 5]
 GAS_LINES = [("mass_weighted", "mass-weighted", '-'), ("mean", "mean", ':'), ("median", "median", '-.')]   # (estimator, label, linestyle)
-sink_colour, companion_colour, gas_colour = 'b', 'orange', 'k'
+sink_colour, companion_colour, gas_colour, com_colour, mutual_colour = 'b', 'orange', 'k', 'tab:green', 'tab:purple'
+# mode "com": sinks' speeds relative to the CoM; mode "mutual": the sinks' speed relative to each other
+LEGEND_TITLES = {"com": r"Speed relative to the binary CoM, $|v - v_{\rm CoM}|$ (CoM speed in the simulation frame)",
+                 "mutual": r"Gas speed relative to the binary CoM, $|v_{\rm gas} - v_{\rm CoM}|$ (CoM speed in the simulation frame)"}
 
-def plot_speeds(ax, t_min, t_max):
+def plot_speeds(ax, t_min, t_max, mode):
     """Draw every speed inside [t_min, t_max] on ax, plus separation on a twin axis. Returns (handles, twin)."""
     handles = []
     if gas_data is not None:
@@ -146,9 +156,17 @@ def plot_speeds(ax, t_min, t_max):
     twin = None
     if sink_data is not None:
         win = (sink_data["Time"] >= t_min) & (sink_data["Time"] <= t_max)
-        ln = ax.semilogy(sink_data["Time"][win], sink_data["Sink_rel_speed"][win], color=sink_colour, lw=2, label="Candidate 3")
-        handles.append(ln[0])
-        ln = ax.semilogy(sink_data["Time"][win], sink_data["Companion_rel_speed"][win], color=companion_colour, ls=":", lw=2, label="Nearest star")
+        if mode == "com":
+            ln = ax.semilogy(sink_data["Time"][win], sink_data["Sink_rel_speed"][win], color=sink_colour, lw=2, label="Candidate 3")
+            handles.append(ln[0])
+            ln = ax.semilogy(sink_data["Time"][win], sink_data["Companion_rel_speed"][win], color=companion_colour, ls=":", lw=2, label="Nearest star")
+            handles.append(ln[0])
+        else:
+            ln = ax.semilogy(sink_data["Time"][win], sink_data["Mutual_speed"][win], color=mutual_colour, lw=2,
+                             label=r"Candidate 3 vs nearest star, $|v_{\rm star} - v_{\rm cand}|$")
+            handles.append(ln[0])
+        ln = ax.semilogy(sink_data["Time"][win], sink_data["CoM_speed"][win], color=com_colour, lw=1.5,
+                         label=r"CoM speed, $|v_{\rm CoM}|$")
         handles.append(ln[0])
         # Mark the times the nearest sink changes
         changes = np.where(np.diff(sink_data["Companion_id"]) != 0)[0] + 1
@@ -170,10 +188,10 @@ def style_axes(ax, t_min, t_max):
     ax.tick_params(axis='both', labelsize=font_size, labelfontfamily='sans-serif')
     ax.set_xlim([t_min, t_max])
 
-def add_legend(ax, handles, x_anchor):
+def add_legend(ax, handles, x_anchor, mode):
     ax.legend(handles, [h.get_label() for h in handles], loc='upper center', bbox_to_anchor=(x_anchor, -0.25),
               ncol=min(len(handles), 3), fontsize=font_size,
-              title=r"Speed relative to the binary CoM, $|v - v_{\rm CoM}|$", title_fontsize=font_size)
+              title=LEGEND_TITLES[mode], title_fontsize=font_size)
 
 def shared_ylim(axes_list, values):
     values = np.concatenate([np.ravel(v) for v in values]) if len(values) > 0 else np.array([])
@@ -182,70 +200,79 @@ def shared_ylim(axes_list, values):
         for ax in axes_list:
             ax.set_ylim([SPEED_YMIN, max(1.25*np.max(values), 2*SPEED_YMIN)])
 
-def values_in(t_min, t_max):
+def values_in(t_min, t_max, mode):
     vals = []
     if gas_data is not None:
         vals.append(gas_data["Rel_speed"][(gas_data["Time"] >= t_min) & (gas_data["Time"] <= t_max)])
     if sink_data is not None:
         win = (sink_data["Time"] >= t_min) & (sink_data["Time"] <= t_max)
-        vals += [sink_data["Sink_rel_speed"][win], sink_data["Companion_rel_speed"][win]]
+        if mode == "com":
+            vals += [sink_data["Sink_rel_speed"][win], sink_data["Companion_rel_speed"][win]]
+        else:
+            vals.append(sink_data["Mutual_speed"][win])
+        vals.append(sink_data["CoM_speed"][win])
     return vals
 
 #------------------------------------------------------
-# Figure 1: one panel per burst event
-fig, axs = plt.subplots(ncols=len(event_IDS), nrows=1, figsize=(two_col_width, 0.6*single_col_width), sharey=True)
-plt.subplots_adjust(wspace=0.0)
-all_vals, twins = [], []
-for event_it in event_IDS:
-    ax = axs.flatten()[event_IDS.index(event_it)]
-    start_time, end_time = time_bounds[event_it-1]
-    handles, twin = plot_speeds(ax, start_time, end_time)
-    all_vals += values_in(start_time, end_time)
-    style_axes(ax, start_time, end_time)
-    ax.text(0.05, 0.95, "Event "+str(event_it), transform=ax.transAxes, ha='left', va='top', fontsize=font_size,
-            bbox=dict(facecolor='white', edgecolor='none', alpha=0.7, pad=1))
-    pos = ax.get_position()
-    ax.set_position([pos.x0, pos.y0, pos.width, pos.height * 0.85])
-    if event_it == event_IDS[0]:
-        ax.set_ylabel('Speed (km/s)', labelpad=-0.2, fontsize=font_size)
-        # Blank the last x-ticklabel so it doesn't overlap the first label of the next panel
-        xticks = [t for t in ax.get_xticks() if start_time <= t <= end_time]
-        ax.set_xticks(xticks)
-        ax.set_xticklabels(['{:g}'.format(t) for t in xticks[:-1]] + [''])
-        legend_handles = handles
-    if twin is not None:
-        twins.append(twin)
-        if event_it != event_IDS[-1]:
-            plt.setp(twin.get_yticklabels(), visible=False)
-        else:
-            twin.set_ylabel('Separation (au)', fontsize=font_size)
-shared_ylim(axs.flatten(), all_vals)
-if len(twins) > 0:
-    sep_vals = np.concatenate([sink_data["Separation"][(sink_data["Time"] >= time_bounds[e-1][0]) & (sink_data["Time"] <= time_bounds[e-1][1])]
-                               for e in event_IDS])
-    if len(sep_vals) > 0:
-        for twin in twins:
-            twin.set_ylim([0.8*np.min(sep_vals), 1.1*np.max(sep_vals)])   # same separation axis in every panel
-add_legend(axs.flatten()[0], legend_handles, len(event_IDS)/2)
-fig.savefig("CoM_rel_speed_events.png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
-print("Saved CoM_rel_speed_events.png")
-sys.stdout.flush()
+def make_figures(mode, prefix):
+    # Figure 1: one panel per burst event
+    fig, axs = plt.subplots(ncols=len(event_IDS), nrows=1, figsize=(two_col_width, 0.6*single_col_width), sharey=True)
+    plt.subplots_adjust(wspace=0.0)
+    all_vals, twins = [], []
+    for event_it in event_IDS:
+        ax = axs.flatten()[event_IDS.index(event_it)]
+        start_time, end_time = time_bounds[event_it-1]
+        handles, twin = plot_speeds(ax, start_time, end_time, mode)
+        all_vals += values_in(start_time, end_time, mode)
+        style_axes(ax, start_time, end_time)
+        ax.text(0.05, 0.95, "Event "+str(event_it), transform=ax.transAxes, ha='left', va='top', fontsize=font_size,
+                bbox=dict(facecolor='white', edgecolor='none', alpha=0.7, pad=1))
+        pos = ax.get_position()
+        ax.set_position([pos.x0, pos.y0, pos.width, pos.height * 0.85])
+        if event_it == event_IDS[0]:
+            ax.set_ylabel('Speed (km/s)', labelpad=-0.2, fontsize=font_size)
+            # Blank the last x-ticklabel so it doesn't overlap the first label of the next panel
+            xticks = [t for t in ax.get_xticks() if start_time <= t <= end_time]
+            ax.set_xticks(xticks)
+            ax.set_xticklabels(['{:g}'.format(t) for t in xticks[:-1]] + [''])
+            legend_handles = handles
+        if twin is not None:
+            twins.append(twin)
+            if event_it != event_IDS[-1]:
+                plt.setp(twin.get_yticklabels(), visible=False)
+            else:
+                twin.set_ylabel('Separation (au)', fontsize=font_size)
+    shared_ylim(axs.flatten(), all_vals)
+    if len(twins) > 0:
+        sep_vals = np.concatenate([sink_data["Separation"][(sink_data["Time"] >= time_bounds[e-1][0]) & (sink_data["Time"] <= time_bounds[e-1][1])]
+                                   for e in event_IDS])
+        if len(sep_vals) > 0:
+            for twin in twins:
+                twin.set_ylim([0.8*np.min(sep_vals), 1.1*np.max(sep_vals)])   # same separation axis in every panel
+    add_legend(axs.flatten()[0], legend_handles, len(event_IDS)/2, mode)
+    fig.savefig(prefix+"_events.png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
+    print("Saved "+prefix+"_events.png")
+    sys.stdout.flush()
 
-#------------------------------------------------------
-# Figure 2: the whole run
-t_all = np.concatenate(([] if gas_data is None else [gas_data["Time"]]) + ([] if sink_data is None else [sink_data["Time"]]))
-t_min, t_max = np.min(t_all), np.max(t_all)
-fig, ax = plt.subplots(figsize=(two_col_width, 0.6*single_col_width))
-handles, twin = plot_speeds(ax, t_min, t_max)
-style_axes(ax, t_min, t_max)
-ax.set_ylabel('Speed (km/s)', labelpad=-0.2, fontsize=font_size)
-shared_ylim([ax], values_in(t_min, t_max))
-for event_it in event_IDS:
-    ax.axvspan(time_bounds[event_it-1][0], time_bounds[event_it-1][1], color='grey', alpha=0.15, linewidth=0)
-if twin is not None:
-    twin.set_ylabel('Separation (au)', fontsize=font_size)
-    twin.set_yscale('log')
-add_legend(ax, handles, 0.5)
-fig.savefig("CoM_rel_speed_all.png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
-print("Saved CoM_rel_speed_all.png")
-sys.stdout.flush()
+    # Figure 2: the whole run
+    t_all = np.concatenate(([] if gas_data is None else [gas_data["Time"]]) + ([] if sink_data is None else [sink_data["Time"]]))
+    t_min, t_max = np.min(t_all), np.max(t_all)
+    fig, ax = plt.subplots(figsize=(two_col_width, 0.6*single_col_width))
+    handles, twin = plot_speeds(ax, t_min, t_max, mode)
+    style_axes(ax, t_min, t_max)
+    ax.set_ylabel('Speed (km/s)', labelpad=-0.2, fontsize=font_size)
+    shared_ylim([ax], values_in(t_min, t_max, mode))
+    for event_it in event_IDS:
+        ax.axvspan(time_bounds[event_it-1][0], time_bounds[event_it-1][1], color='grey', alpha=0.15, linewidth=0)
+    if twin is not None:
+        twin.set_ylabel('Separation (au)', fontsize=font_size)
+        twin.set_yscale('log')
+    add_legend(ax, handles, 0.5, mode)
+    fig.savefig(prefix+"_all.png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
+    print("Saved "+prefix+"_all.png")
+    sys.stdout.flush()
+    plt.close('all')
+
+make_figures("com", "CoM_rel_speed")
+if sink_data is not None:
+    make_figures("mutual", "Binary_rel_speed")
