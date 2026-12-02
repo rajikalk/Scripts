@@ -103,7 +103,7 @@ axes_1.set_title("Suppression event "+str(event_it), y=0.1)
 start_ind = np.argmin(abs(particle_data['time']-start_time))
 end_ind = np.argmin(abs(particle_data['time']-end_time))
 #axes_1.semilogy(particle_data['time'][start_ind:end_ind], particle_data['mdot'].T[0][start_ind:end_ind], color='b', ls=':')
-lns1 = axes_1.semilogy(particle_data['time'][start_ind:end_ind], particle_data['mdot'].T[1][start_ind:end_ind], color='cyan', ls='-', label="Accretion rate")
+lns1 = axes_1.semilogy(particle_data['time'][start_ind:end_ind], particle_data['mdot'].T[1][start_ind:end_ind], color='b', ls='-', label="Accretion rate")
 
 #Highlight observed window and burst time
 
@@ -256,7 +256,7 @@ for plot_time in plot_times[::-1]:
         part_info['formation_time'] = part_info['formation_time'][sort_inds]
         part_info['particle_velocity'][0] = part_info['particle_velocity'][0][sort_inds]
         part_info['particle_velocity'][1] = part_info['particle_velocity'][1][sort_inds]
-        part_color = ['b', 'cyan']
+        part_color = ['yellow', 'cyan']
         if np.max(abs(part_info['particle_position'])) > np.max(xlim):
             part_info['particle_tag'] = [part_info['particle_tag'][-1]]
             part_info['particle_position'] = np.array([[part_info['particle_position'][0][-1]], [part_info['particle_position'][1][-1]]])
