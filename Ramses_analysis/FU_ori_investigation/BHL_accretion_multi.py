@@ -197,8 +197,7 @@ print('Saved figure with BHL Accretion')
 sys.stdout.flush()
 
 #------------------------------------------------------
-# Figure 2: BHL (Bondi) radius and binary separation (same axis, au), with a reference line at 0.79 au,
-# and the measured sink accretion rate on a twin axis
+# Figure 2: BHL (Bondi) radius and binary separation (same axis, au), with a reference line at 0.79 au
 fig, axs = plt.subplots(ncols=4, nrows=1, figsize=(two_col_width, 0.6*single_col_width), sharey=True)
 plt.subplots_adjust(hspace=-0.61)
 plt.subplots_adjust(wspace=0.0)
@@ -220,17 +219,6 @@ for event_it in event_IDS:
     handles.append(lns2[0])
     hline = ax.axhline(0.79, ls=':', color='k', alpha=0.7, lw=1, label="0.79 au")
     handles.append(hline)
-
-    # Measured sink accretion rate on a twin axis
-    axes_1_twin = ax.twinx()
-    lns3 = axes_1_twin.semilogy(particle_data['time'][start_ind:end_ind], particle_data['mdot'].T[1][start_ind:end_ind], color='k', ls='-', lw=0.8, alpha=0.7, label="Accretion rate")
-    handles.append(lns3[0])
-    axes_1_twin.set_ylim([5.e-9, 1.e-4])   # same as the BHL figure
-    axes_1_twin.tick_params(axis='y', which='both', direction='in', labelsize=font_size)
-    if event_it == 5:
-        axes_1_twin.set_ylabel(r'Accretion rate (M$_\odot$/yr)', fontsize=font_size)
-    else:
-        plt.setp(axes_1_twin.get_yticklabels(), visible=False)
 
     if event_it == 2:
         ax.set_ylabel('Radius (au)', labelpad=-0.2, fontsize=font_size)
@@ -265,8 +253,6 @@ for event_it in event_IDS:
 
     handles.append(Line2D([], [], color='grey', ls='-', lw=1, label=r"$|v_{\rm gas}-v_{\rm sink}|/c_s$"))
     handles.append(Line2D([], [], color='grey', ls='--', lw=0.8, alpha=0.6, label=r"$|v_{\rm gas}|/c_s$"))
-    hline = ax.axhline(1, ls=':', color='k', alpha=0.7, lw=1, label=r"$\mathcal{M}$ = 1")
-    handles.append(hline)
 
     axes_1_twin = ax.twinx()
     lns2 = axes_1_twin.plot(particle_data['time'][start_ind:end_ind], particle_data['separation'][start_ind:end_ind], ls='--', color='k', alpha=0.5, label="Separation")
