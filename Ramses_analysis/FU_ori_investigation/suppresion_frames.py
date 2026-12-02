@@ -139,7 +139,7 @@ for plot_time in plot_times[::-1]:
     #plot_it = plot_it + 1
     plot_it = plot_it - 1
     plot_time_ind = np.argmin(abs(particle_data['time'] - plot_time))
-    axes_1.scatter(particle_data['time'][plot_time_ind], particle_data['mdot'].T[1][plot_time_ind], color='cyan', marker='o', s=20)
+    axes_1.scatter(particle_data['time'][plot_time_ind], particle_data['mdot'].T[1][plot_time_ind], color='b', marker='o', s=20)
     axes_1_twin.scatter(particle_data['time'][plot_time_ind], particle_data['separation'][plot_time_ind], marker='o', s=20, color='k', alpha=0.5)
     
     movie_plot_pickle = "time_" + str(plot_time) +".pkl"
