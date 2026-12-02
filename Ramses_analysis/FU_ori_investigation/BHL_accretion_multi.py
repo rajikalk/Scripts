@@ -90,30 +90,17 @@ event_IDS = [2, 3, 4, 5]
 Radii = [1, 2, 3, 4, 5, 6]
 est_ind = ESTIMATORS.index(args.plot_estimator)
 
-try:
-    sink_pickle = "/Users/reggie/Documents/Simulation_analysis/FU_ori_analysis/Particle_data_pickles/particle_data_L20.pkl"
-    file_open = open(sink_pickle, 'rb')
+# Sink data: the gadi copy, or the local copy when running on the laptop
+SINK_PICKLES = ["/g/data/ek9/rlk100/RAMSES/Analysis/Event_plots/particle_data_L20.pkl",
+                "/Users/reggie/Documents/Simulation_analysis/FU_ori_analysis/Particle_data_pickles/particle_data_L20.pkl"]
+sink_pickle = next((p for p in SINK_PICKLES if os.path.exists(p)), None)
+if sink_pickle is None:
+    raise SystemExit("ERROR: sink pickle not found, looked for: " + ", ".join(SINK_PICKLES))
+print("read pickle", sink_pickle)
+with open(sink_pickle, 'rb') as file_open:
     particle_data, counter, sink_id, sink_form_time = pickle.load(file_open)
-    file_open.close()
-    print("finished reading in pickle")
-    sys.stdout.flush()
-except:
-    try:
-        sink_pickle = "/scratch/ek9/rlk100/RAMSES/Analysis/Event_plots/particle_data_L20.pkl"
-        print("read pickle", sink_pickle)
-        file_open = open(sink_pickle, 'rb')
-        particle_data, counter, _, _ = pickle.load(file_open)
-        file_open.close()
-        print("finished reading in pickle")
-        sys.stdout.flush()
-    except:
-        sink_pickle = "/home/100/rlk100/gdata/RAMSES/Analysis/Event_plots/particle_data_L20.pkl"
-        print("read pickle", sink_pickle)
-        file_open = open(sink_pickle, 'rb')
-        particle_data, counter, _, _ = pickle.load(file_open)
-        file_open.close()
-        print("finished reading in pickle")
-        sys.stdout.flush()
+print("finished reading in pickle")
+sys.stdout.flush()
 
 
 # Load the BHL results once, for both figures
