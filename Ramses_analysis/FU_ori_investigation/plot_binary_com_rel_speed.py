@@ -146,9 +146,9 @@ def plot_speeds(ax, t_min, t_max):
     twin = None
     if sink_data is not None:
         win = (sink_data["Time"] >= t_min) & (sink_data["Time"] <= t_max)
-        ln = ax.semilogy(sink_data["Time"][win], sink_data["Sink_rel_speed"][win], color=sink_colour, lw=0.8, label="Candidate 3")
+        ln = ax.semilogy(sink_data["Time"][win], sink_data["Sink_rel_speed"][win], color=sink_colour, lw=2, label="Candidate 3")
         handles.append(ln[0])
-        ln = ax.semilogy(sink_data["Time"][win], sink_data["Companion_rel_speed"][win], color=companion_colour, ls=":", lw=0.8, label="Nearest star")
+        ln = ax.semilogy(sink_data["Time"][win], sink_data["Companion_rel_speed"][win], color=companion_colour, ls=":", lw=2, label="Nearest star")
         handles.append(ln[0])
         # Mark the times the nearest sink changes
         changes = np.where(np.diff(sink_data["Companion_id"]) != 0)[0] + 1
