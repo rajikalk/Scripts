@@ -191,7 +191,7 @@ for event_it in event_IDS:
     if event_it == 2:
         add_legend(ax, handles, "BHL prediction ("+estimator_label+r", $\alpha$=1–2)")
 
-fig.savefig("BHL_Event_multi_rad_"+args.plot_estimator+".png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
+fig.savefig("BHL_Event_multi_rad_"+args.plot_estimator+".pdf", format='pdf', bbox_inches='tight', pad_inches=0.02, dpi=300)
 print('Saved figure with BHL Accretion')
 sys.stdout.flush()
 
@@ -225,7 +225,7 @@ for event_it in event_IDS:
     if event_it == 2:
         add_legend(ax, handles, r"Bondi radius, $2GM/(c_s^2+v^2)$ ("+estimator_label+")")
 
-fig.savefig("Bondi_radius_Event_multi_rad_"+args.plot_estimator+".png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
+fig.savefig("Bondi_radius_Event_multi_rad_"+args.plot_estimator+".pdf", format='pdf', bbox_inches='tight', pad_inches=0.02, dpi=300)
 print('Saved figure with Bondi radius')
 sys.stdout.flush()
 
@@ -266,7 +266,7 @@ for event_it in event_IDS:
     if event_it == 2:
         add_legend(ax, handles, "Mach number ("+estimator_label+")")
 
-fig.savefig("Mach_Event_multi_rad_"+args.plot_estimator+".png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
+fig.savefig("Mach_Event_multi_rad_"+args.plot_estimator+".pdf", format='pdf', bbox_inches='tight', pad_inches=0.02, dpi=300)
 print('Saved figure with Mach number')
 sys.stdout.flush()
 
@@ -327,6 +327,6 @@ axs[2, 0].set_yticks([1.e-8, 1.e-7, 1.e-6, 1.e-5])   # no 10^-4 label at the top
 axs[2, 0].legend(legend_handles, [h.get_label() for h in legend_handles], loc='upper center', bbox_to_anchor=(2.0, -0.2), ncol=5,
                  title=r"BHL estimates ("+estimator_label+r", $\alpha$=1–2 band)", title_fontsize=font_size, fontsize=font_size)
 
-fig.savefig("BHL_mach_radius_acc_Event_multi_rad_"+args.plot_estimator+".png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
+fig.savefig("BHL_mach_radius_acc_Event_multi_rad_"+args.plot_estimator+".pdf", format='pdf', bbox_inches='tight', pad_inches=0.02, dpi=300)
 print('Saved figure with Mach number, Bondi radius and BHL accretion')
 sys.stdout.flush()
