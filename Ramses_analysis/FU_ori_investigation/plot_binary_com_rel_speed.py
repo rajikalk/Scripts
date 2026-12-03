@@ -31,6 +31,7 @@ import pickle
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+from matplotlib.ticker import AutoMinorLocator
 
 plt.rcParams.update({
     "font.family": "sans-serif",
@@ -187,7 +188,8 @@ def plot_speeds(ax, t_min, t_max, mode):
 
 def style_axes(ax, t_min, t_max):
     ax.set_xlabel('Time (yr)', labelpad=-1.5, fontsize=font_size)   # tucked up against the tick labels, to leave room for the legend
-    ax.tick_params(axis='x', which='major', direction='in', color='k', top=True)
+    ax.xaxis.set_minor_locator(AutoMinorLocator())
+    ax.tick_params(axis='x', which='both', direction='in', color='k', top=True)
     ax.tick_params(axis='y', which='both', direction='in', color='k', right=True)
     ax.tick_params(axis='both', labelsize=font_size, labelfontfamily='sans-serif')
     ax.set_xlim([t_min, t_max])
