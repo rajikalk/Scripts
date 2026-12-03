@@ -135,6 +135,14 @@ font_size = 9
 
 time_bounds = [[3800, 4900],[5575, 5700], [6580, 6720], [7295, 7365], [7850, 7900]]
 event_IDS = [2, 3, 4, 5]
+burst_bounds_true = [[], [5675, 5700], [6655, 6720], [7325, 7365], [7860, 7900]]   # as in the *_frames.py scripts
+
+def highlight_burst(ax, event_it):
+    """Orange shading as in the suppression, burst and post-burst frames: the observed window
+    (burst start -15 to +90 yr) at low alpha, and the burst itself (start to +20 yr) drawn on top so it is darker."""
+    burst_start = burst_bounds_true[event_it-1][0]
+    ax.axvspan(burst_start - 15, burst_start + 90, color='orange', alpha=0.2, linewidth=0)
+    ax.axvspan(burst_start, burst_start + 20, color='orange', alpha=0.2, linewidth=0)
 GAS_LINES = [("mass_weighted", "mass-weighted", '-'), ("mean", "mean", ':'), ("median", "median", '-.')]   # (estimator, label, linestyle)
 sink_colour, companion_colour, gas_colour, com_colour, mutual_colour = 'b', 'orange', 'k', 'tab:green', 'tab:purple'
 # mode "com": sinks' speeds relative to the CoM; mode "mutual": the sinks' speed relative to each other
@@ -263,7 +271,7 @@ def make_figures(mode, prefix):
     ax.set_ylabel('Speed (km/s)', labelpad=-0.2, fontsize=font_size)
     shared_ylim([ax], values_in(t_min, t_max, mode))
     for event_it in event_IDS:
-        ax.axvspan(time_bounds[event_it-1][0], time_bounds[event_it-1][1], color='grey', alpha=0.15, linewidth=0)
+        highlight_burst(ax, event_it)
     if twin is not None:
         twin.set_ylabel('Separation (au)', fontsize=font_size)
         twin.set_yscale('log')
