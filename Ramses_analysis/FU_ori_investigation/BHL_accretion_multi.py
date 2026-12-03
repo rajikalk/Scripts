@@ -277,9 +277,9 @@ sys.stdout.flush()
 
 #------------------------------------------------------
 # Figure 4: Mach number (top), Bondi radius (middle) and BHL accretion rate (bottom) for every event.
-# Mach number as in Figure 3: solid |v_gas - v_sink|/c_s (relative to the sink), dashed |v_gas|/c_s (simulation frame)
+# Mach number relative to the sink, |v_gas - v_sink|/c_s
 fig, axs = plt.subplots(ncols=4, nrows=3, figsize=(two_col_width, 1.6*single_col_width), sharex='col', sharey='row')
-plt.subplots_adjust(hspace=0.12, wspace=0.0)   # gap between rows so their top and bottom y labels don't overlap
+plt.subplots_adjust(hspace=0.05, wspace=0.0)   # gap between rows so their top and bottom y labels don't overlap
 
 for event_it in event_IDS:
     col = event_it-2
@@ -293,14 +293,11 @@ for event_it in event_IDS:
             continue
         colour = colours[Radii.index(rad)]
         lns = ax_mach.semilogy(save_dict["Time"], save_dict["Mach_rel"][:, est_ind], color=colour, ls='-', lw=1, label="r = "+str(rad)+" au")
-        ax_mach.semilogy(save_dict["Time"], save_dict["Mach"][:, est_ind], color=colour, ls='--', lw=0.8, alpha=0.6)
         ax_rad.semilogy(save_dict["Time"], save_dict["Bondi_radius"][:, est_ind], color=colour, ls='-', lw=1)
         ax_acc.fill_between(save_dict["Time"], save_dict["BHL_Acc_acc_low"][:, est_ind], save_dict["BHL_Acc_acc_high"][:, est_ind],
                             facecolor=to_rgba(colour, 0.15), edgecolor=colour, linewidth=0.5)
         handles.append(lns[0])
 
-    handles.append(Line2D([], [], color='grey', ls='-', lw=1, label=r"Mach, $|v_{\rm gas}-v_{\rm sink}|/c_s$"))
-    handles.append(Line2D([], [], color='grey', ls='--', lw=0.8, alpha=0.6, label=r"Mach, $|v_{\rm gas}|/c_s$"))
     ax_mach.yaxis.set_minor_formatter(NullFormatter())   # label decades only
 
     # Reference lines: separation and 0.79 au on the radius row, measured accretion rate on the bottom row
@@ -320,7 +317,7 @@ for event_it in event_IDS:
             plt.setp(ax.get_yticklabels(), visible=False)
     ax_acc.set_xlabel('Time (yr)', labelpad=-0.2, fontsize=font_size)
     if event_it == 2:
-        ax_mach.set_ylabel('Mach number', labelpad=-0.2, fontsize=font_size)
+        ax_mach.set_ylabel(r'Mach, $|v_{\rm gas}-v_{\rm sink}|/c_s$', labelpad=-0.2, fontsize=font_size)
         ax_rad.set_ylabel('Bondi radius (au)', labelpad=-0.2, fontsize=font_size)
         ax_acc.set_ylabel(r'Accretion rate (M$_\odot$/yr)', labelpad=-0.2, fontsize=font_size)
         ax_acc.set_ylim([5.e-9, 1.e-4])
@@ -330,7 +327,9 @@ for event_it in event_IDS:
         ax_acc.set_xticklabels(['{:g}'.format(t) for t in xticks[:-1]] + [''])
         legend_handles = handles
 
-axs[2, 0].legend(legend_handles, [h.get_label() for h in legend_handles], loc='upper center', bbox_to_anchor=(2.0, -0.3), ncol=4,
+# After the loop: later semilogy calls reset the shared y axis' ticks
+axs[2, 0].set_yticks([1.e-8, 1.e-7, 1.e-6, 1.e-5])   # no 10^-4 label at the top, it would run into the row above
+axs[2, 0].legend(legend_handles, [h.get_label() for h in legend_handles], loc='upper center', bbox_to_anchor=(2.0, -0.2), ncol=5,
                  title=r"BHL estimates ("+estimator_label+r", $\alpha$=1–2 band)", title_fontsize=font_size, fontsize=font_size)
 
 fig.savefig("BHL_mach_radius_acc_Event_multi_rad_"+args.plot_estimator+".png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
