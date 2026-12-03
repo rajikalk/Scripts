@@ -38,6 +38,7 @@ sm.set_array([])
 
 # Top row: the wide view; bottom row: the same trajectories zoomed in to the star
 row_lims = [axis_lim, zoom_axis_lim]
+row_alphas = [0.5, 0.25] # trajectory arrow alpha for the top and bottom rows
 fig, axs = plt.subplots(ncols=4, nrows=2, figsize=(two_col_width, 0.8*single_col_width), sharex='row', sharey='row')
 plt.subplots_adjust(wspace=0.0, hspace=0.25)
 
@@ -61,7 +62,7 @@ for pickle_it, Traj_pickle in enumerate(Traj_pickles):
         if Tracer_parallel is not None:
             for tracer_it in range(len(Tracer_parallel)):
                 for pit in range(1, len(Tracer_parallel[tracer_it])):
-                    ax.add_patch(mpatches.FancyArrowPatch((Tracer_parallel[tracer_it][pit-1], Tracer_perpendicular[tracer_it][pit-1]), (Tracer_parallel[tracer_it][pit], Tracer_perpendicular[tracer_it][pit]), color=colors[pit-1], linewidth=0.5, arrowstyle='->', shrinkA=0.0, shrinkB=0.0, alpha=0.5, mutation_scale=mutation_scale))
+                    ax.add_patch(mpatches.FancyArrowPatch((Tracer_parallel[tracer_it][pit-1], Tracer_perpendicular[tracer_it][pit-1]), (Tracer_parallel[tracer_it][pit], Tracer_perpendicular[tracer_it][pit]), color=colors[pit-1], linewidth=0.5, arrowstyle='->', shrinkA=0.0, shrinkB=0.0, alpha=row_alphas[row_it], mutation_scale=mutation_scale))
 
         # Star at the origin, its accretion radius and the reference direction arrow
         ax.scatter(0, 0, marker='*', color='cyan', s=100, edgecolor='k', zorder=3)
