@@ -301,7 +301,7 @@ for event_it in event_IDS:
     lns_acc = ax_acc.semilogy(particle_data['time'][start_ind:end_ind], particle_data['mdot'].T[1][start_ind:end_ind], color='k', ls='-', lw=1, label="Accretion rate")
     if event_it == event_IDS[-1]:
         # Reference lines get their own legends in the right-most panels; the main legend lists the radii
-        ax_rad.legend([lns_sep[0], hline], ["Separation", "0.79 au"], loc='best', fontsize=font_size, framealpha=0.7, handlelength=1.5)
+        ax_rad.legend([lns_sep[0], hline], ["Separation", "0.79 au"], loc='upper right', fontsize=font_size, framealpha=0.7, handlelength=1.5)
         ax_acc.legend([lns_acc[0]], ["Accretion rate"], loc='best', fontsize=font_size, framealpha=0.7, handlelength=1.5)
 
     for row_it, ax in enumerate(axs[:, col]):
@@ -327,7 +327,7 @@ for event_it in event_IDS:
 
 # After the loop: later semilogy calls reset the shared y axis' ticks
 axs[2, 0].set_yticks([1.e-8, 1.e-7, 1.e-6, 1.e-5])   # no 10^-4 label at the top, it would run into the row above
-axs[2, 0].legend(legend_handles, [h.get_label() for h in legend_handles], loc='upper center', bbox_to_anchor=(2.0, -0.2), ncol=5,
+axs[2, 0].legend(legend_handles, [h.get_label() for h in legend_handles], loc='upper center', bbox_to_anchor=(2.0, -0.2), ncol=6,
                  title=r"BHL estimates ("+estimator_label+r", $\alpha$=1–2 band)", title_fontsize=font_size, fontsize=font_size)
 
 fig.savefig("BHL_mach_radius_acc_Event_multi_rad_"+args.plot_estimator+".pdf", format='pdf', bbox_inches='tight', pad_inches=0.02, dpi=300)
