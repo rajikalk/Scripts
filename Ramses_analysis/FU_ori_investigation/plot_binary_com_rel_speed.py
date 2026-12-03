@@ -9,8 +9,7 @@ nearest companion in the Sink 45 Level 20 zoom-in:
     the sink pickle written by save_sink_data_parallelised.py (particle_data_45_20.pkl), which
     holds both sinks' masses and velocities for every sink snapshot,
   - or, in the second set of figures, the speed of the two sinks relative to each other,
-    |v_companion - v_sink|, in place of their speeds relative to the CoM,
-  - the speed of the CoM itself in the simulation frame, |v_CoM|.
+    |v_companion - v_sink|, in place of their speeds relative to the CoM.
 
 The gas is drawn as its mass-weighted mean (solid), mean (dotted) and median (dash-dot), with a
 shaded band spanning the three.
@@ -144,10 +143,10 @@ def highlight_burst(ax, event_it):
     ax.axvspan(burst_start - 15, burst_start + 90, color='orange', alpha=0.2, linewidth=0)
     ax.axvspan(burst_start, burst_start + 20, color='orange', alpha=0.2, linewidth=0)
 GAS_LINES = [("mass_weighted", "mass-weighted", '-'), ("mean", "mean", ':'), ("median", "median", '-.')]   # (estimator, label, linestyle)
-sink_colour, companion_colour, gas_colour, com_colour, mutual_colour = 'b', 'orange', 'k', 'tab:green', 'tab:purple'
+sink_colour, companion_colour, gas_colour, mutual_colour = 'b', 'orange', 'k', 'tab:purple'
 # mode "com": sinks' speeds relative to the CoM; mode "mutual": the sinks' speed relative to each other
-LEGEND_TITLES = {"com": r"Speed relative to the binary CoM, $|v - v_{\rm CoM}|$ (CoM speed in the simulation frame)",
-                 "mutual": r"Gas speed relative to the binary CoM, $|v_{\rm gas} - v_{\rm CoM}|$ (CoM speed in the simulation frame)"}
+LEGEND_TITLES = {"com": r"Speed relative to the binary CoM, $|v - v_{\rm CoM}|$",
+                 "mutual": r"Gas speed relative to the binary CoM, $|v_{\rm gas} - v_{\rm CoM}|$"}
 
 def plot_speeds(ax, t_min, t_max, mode):
     """Draw every speed inside [t_min, t_max] on ax, plus separation on a twin axis. Returns (handles, twin)."""
@@ -173,9 +172,6 @@ def plot_speeds(ax, t_min, t_max, mode):
             ln = ax.semilogy(sink_data["Time"][win], sink_data["Mutual_speed"][win], color=mutual_colour, lw=2,
                              label=r"Candidate 3 vs nearest star, $|v_{\rm star} - v_{\rm cand}|$")
             handles.append(ln[0])
-        ln = ax.semilogy(sink_data["Time"][win], sink_data["CoM_speed"][win], color=com_colour, lw=1.5,
-                         label=r"CoM speed, $|v_{\rm CoM}|$")
-        handles.append(ln[0])
         # Mark the times the nearest sink changes
         changes = np.where(np.diff(sink_data["Companion_id"]) != 0)[0] + 1
         changes = changes[(sink_data["Time"][changes] >= t_min) & (sink_data["Time"][changes] <= t_max)]
@@ -218,7 +214,6 @@ def values_in(t_min, t_max, mode):
             vals += [sink_data["Sink_rel_speed"][win], sink_data["Companion_rel_speed"][win]]
         else:
             vals.append(sink_data["Mutual_speed"][win])
-        vals.append(sink_data["CoM_speed"][win])
     return vals
 
 #------------------------------------------------------
