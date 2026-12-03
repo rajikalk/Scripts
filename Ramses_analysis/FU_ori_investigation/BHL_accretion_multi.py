@@ -328,7 +328,8 @@ for event_it in event_IDS:
 # After the loop: later semilogy calls reset the shared y axis' ticks
 axs[2, 0].set_yticks([1.e-8, 1.e-7, 1.e-6, 1.e-5])   # no 10^-4 label at the top, it would run into the row above
 axs[2, 0].legend(legend_handles, [h.get_label() for h in legend_handles], loc='upper center', bbox_to_anchor=(2.0, -0.2), ncol=6,
-                 title=r"BHL estimates ("+estimator_label+r", $\alpha$=1–2 band)", title_fontsize=font_size, fontsize=font_size)
+                 title=r"BHL estimates ("+estimator_label+r", $\alpha$=1–2 band)", title_fontsize=font_size, fontsize=font_size,
+                 columnspacing=0.8, handlelength=1.5, handletextpad=0.4, borderpad=0.3)   # compact, so 6 columns fit under the panels
 
 fig.savefig("BHL_mach_radius_acc_Event_multi_rad_"+args.plot_estimator+".pdf", format='pdf', bbox_inches='tight', pad_inches=0.02, dpi=300)
 print('Saved figure with Mach number, Bondi radius and BHL accretion')
