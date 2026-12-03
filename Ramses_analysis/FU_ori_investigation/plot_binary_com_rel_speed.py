@@ -16,10 +16,10 @@ The gas is drawn as its mass-weighted mean (solid), mean (dotted) and median (da
 shaded band spanning the three.
 
 Figures:
-  CoM_rel_speed_events.png    : one panel per burst event, separation on a twin axis
-  CoM_rel_speed_all.png       : the whole run
-  Binary_rel_speed_events.png : as above, with the sinks' mutual speed instead of their CoM-relative speeds
-  Binary_rel_speed_all.png
+  CoM_rel_speed_events.pdf    : one panel per burst event, separation on a twin axis
+  CoM_rel_speed_all.pdf       : the whole run
+  Binary_rel_speed_events.pdf : as above, with the sinks' mutual speed instead of their CoM-relative speeds
+  Binary_rel_speed_all.pdf
 
 Example:
   python plot_binary_com_rel_speed.py -gas_dir /path/to/CoM_gas_rel_speed/pickles/ -sink_pickle /path/to/particle_data_45_20.pkl
@@ -258,8 +258,8 @@ def make_figures(mode, prefix):
             for twin in twins:
                 twin.set_ylim([0.8*np.min(sep_vals), 1.1*np.max(sep_vals)])   # same separation axis in every panel
     add_legend(axs.flatten()[0], legend_handles, len(event_IDS)/2, mode)
-    fig.savefig(prefix+"_events.png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
-    print("Saved "+prefix+"_events.png")
+    fig.savefig(prefix+"_events.pdf", format='pdf', bbox_inches='tight', pad_inches=0.02)
+    print("Saved "+prefix+"_events.pdf")
     sys.stdout.flush()
 
     # Figure 2: the whole run
@@ -276,8 +276,8 @@ def make_figures(mode, prefix):
         twin.set_ylabel('Separation (au)', fontsize=font_size)
         twin.set_yscale('log')
     add_legend(ax, handles, 0.5, mode)
-    fig.savefig(prefix+"_all.png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
-    print("Saved "+prefix+"_all.png")
+    fig.savefig(prefix+"_all.pdf", format='pdf', bbox_inches='tight', pad_inches=0.02)
+    print("Saved "+prefix+"_all.pdf")
     sys.stdout.flush()
     plt.close('all')
 
