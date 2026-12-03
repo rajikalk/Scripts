@@ -12,7 +12,6 @@ import pickle
 import matplotlib.pyplot as plt
 from matplotlib.colors import to_rgba
 from matplotlib.ticker import NullFormatter
-from matplotlib.lines import Line2D
 import os
 
 plt.rcParams.update({
@@ -232,7 +231,7 @@ sys.stdout.flush()
 
 #------------------------------------------------------
 # Figure 3: Mach number of the gas in the measuring sphere, with separation.
-# Solid: |v_gas - v_sink|/c_s (relative to the sink), dashed: |v_gas|/c_s (simulation frame)
+# Mach = |v_gas|/c_s, from the gas speed in the simulation frame
 fig, axs = plt.subplots(ncols=4, nrows=1, figsize=(two_col_width, 0.6*single_col_width), sharey=True)
 plt.subplots_adjust(hspace=-0.61)
 plt.subplots_adjust(wspace=0.0)
@@ -247,19 +246,15 @@ for event_it in event_IDS:
         if save_dict is None:
             continue
         colour = colours[Radii.index(rad)]
-        lns = ax.semilogy(save_dict["Time"], save_dict["Mach_rel"][:, est_ind], color=colour, ls='-', lw=1, label="r = "+str(rad)+" au")
-        ax.semilogy(save_dict["Time"], save_dict["Mach"][:, est_ind], color=colour, ls='--', lw=0.8, alpha=0.6)
+        lns = ax.semilogy(save_dict["Time"], save_dict["Mach"][:, est_ind], color=colour, ls='-', lw=1, label="r = "+str(rad)+" au")
         handles.append(lns[0])
-
-    handles.append(Line2D([], [], color='grey', ls='-', lw=1, label=r"$|v_{\rm gas}-v_{\rm sink}|/c_s$"))
-    handles.append(Line2D([], [], color='grey', ls='--', lw=0.8, alpha=0.6, label=r"$|v_{\rm gas}|/c_s$"))
 
     axes_1_twin = ax.twinx()
     lns2 = axes_1_twin.plot(particle_data['time'][start_ind:end_ind], particle_data['separation'][start_ind:end_ind], ls='--', color='k', alpha=0.5, label="Separation")
     handles.append(lns2[0])
 
     if event_it == 2:
-        ax.set_ylabel('Mach number', labelpad=-0.2, fontsize=font_size)
+        ax.set_ylabel(r'Mach, $|v_{\rm gas}|/c_s$', labelpad=-0.2, fontsize=font_size)
     ax.yaxis.set_minor_formatter(NullFormatter())   # label decades only
     if event_it == 5:
         axes_1_twin.set_ylabel('Separation (au)', fontsize=font_size)
@@ -277,7 +272,7 @@ sys.stdout.flush()
 
 #------------------------------------------------------
 # Figure 4: Mach number (top), Bondi radius (middle) and BHL accretion rate (bottom) for every event.
-# Mach number relative to the sink, |v_gas - v_sink|/c_s
+# Mach = |v_gas|/c_s, from the gas speed in the simulation frame
 fig, axs = plt.subplots(ncols=4, nrows=3, figsize=(two_col_width, 1.6*single_col_width), sharex='col', sharey='row')
 plt.subplots_adjust(hspace=0.05, wspace=0.0)   # gap between rows so their top and bottom y labels don't overlap
 
@@ -292,7 +287,7 @@ for event_it in event_IDS:
         if save_dict is None:
             continue
         colour = colours[Radii.index(rad)]
-        lns = ax_mach.semilogy(save_dict["Time"], save_dict["Mach_rel"][:, est_ind], color=colour, ls='-', lw=1, label="r = "+str(rad)+" au")
+        lns = ax_mach.semilogy(save_dict["Time"], save_dict["Mach"][:, est_ind], color=colour, ls='-', lw=1, label="r = "+str(rad)+" au")
         ax_rad.semilogy(save_dict["Time"], save_dict["Bondi_radius"][:, est_ind], color=colour, ls='-', lw=1)
         ax_acc.fill_between(save_dict["Time"], save_dict["BHL_Acc_acc_low"][:, est_ind], save_dict["BHL_Acc_acc_high"][:, est_ind],
                             facecolor=to_rgba(colour, 0.15), edgecolor=colour, linewidth=0.5)
@@ -317,7 +312,7 @@ for event_it in event_IDS:
             plt.setp(ax.get_yticklabels(), visible=False)
     ax_acc.set_xlabel('Time (yr)', labelpad=-0.2, fontsize=font_size)
     if event_it == 2:
-        ax_mach.set_ylabel(r'Mach, $|v_{\rm gas}-v_{\rm sink}|/c_s$', labelpad=-0.2, fontsize=font_size)
+        ax_mach.set_ylabel(r'Mach, $|v_{\rm gas}|/c_s$', labelpad=-0.2, fontsize=font_size)
         ax_rad.set_ylabel('Bondi radius (au)', labelpad=-0.2, fontsize=font_size)
         ax_acc.set_ylabel(r'Accretion rate (M$_\odot$/yr)', labelpad=-0.2, fontsize=font_size)
         ax_acc.set_ylim([5.e-9, 1.e-4])
