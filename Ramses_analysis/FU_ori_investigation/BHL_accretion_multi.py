@@ -299,7 +299,10 @@ for event_it in event_IDS:
     lns_sep = ax_rad.semilogy(particle_data['time'][start_ind:end_ind], particle_data['separation'][start_ind:end_ind], ls='--', color='k', alpha=0.5, label="Separation")
     hline = ax_rad.axhline(0.79, ls=':', color='k', alpha=0.7, lw=1, label="0.79 au")
     lns_acc = ax_acc.semilogy(particle_data['time'][start_ind:end_ind], particle_data['mdot'].T[1][start_ind:end_ind], color='k', ls='-', lw=1, label="Accretion rate")
-    handles += [lns_sep[0], hline, lns_acc[0]]
+    if event_it == event_IDS[-1]:
+        # Reference lines get their own legends in the right-most panels; the main legend lists the radii
+        ax_rad.legend([lns_sep[0], hline], ["Separation", "0.79 au"], loc='best', fontsize=font_size, framealpha=0.7, handlelength=1.5)
+        ax_acc.legend([lns_acc[0]], ["Accretion rate"], loc='best', fontsize=font_size, framealpha=0.7, handlelength=1.5)
 
     for row_it, ax in enumerate(axs[:, col]):
         ax.tick_params(axis='x', which='major', direction='in', color='k', top=True)
