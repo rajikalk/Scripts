@@ -276,27 +276,14 @@ print('Saved figure with Mach number')
 sys.stdout.flush()
 
 #------------------------------------------------------
-# Figure 4: sound speed (top), Bondi radius (middle) and BHL accretion rate (bottom) for every event.
-# The pickles do not store the sound speed, so it is recovered from the Bondi radius, the relative speed
-# and the sink mass: R_B = 2GM/(v^2 + c_s^2)  =>  c_s = sqrt(2GM/R_B - v^2). The calculation builds R_B
-# from matching estimators of v and c_s, so this gives back the same estimator of c_s.
-G_cgs = 6.67408e-8          # cm^3 g^-1 s^-2 (yt's value, as in BHL_accretion_calculation.py)
-msun_g = 1.98841586e33      # g
-au_cm = 1.495978707e13      # cm
-sink_col = list(particle_data['particle_tag']).index(45)   # same sink as particle_data['mdot'].T[1]
-
-def sound_speed_kms(save_dict):
-    sink_mass = np.interp(save_dict["Time"], particle_data['time'], particle_data['mass'].T[sink_col])*msun_g
-    v2_plus_cs2 = 2*G_cgs*sink_mass/(save_dict["Bondi_radius"][:, est_ind]*au_cm)   # cm^2/s^2
-    cs2 = v2_plus_cs2 - (save_dict["Rel_speed"][:, est_ind]*1.e5)**2
-    return np.sqrt(np.where(cs2 > 0, cs2, np.nan))/1.e5
-
+# Figure 4: Mach number (top), Bondi radius (middle) and BHL accretion rate (bottom) for every event.
+# Mach number as in Figure 3: solid |v_gas - v_sink|/c_s (relative to the sink), dashed |v_gas|/c_s (simulation frame)
 fig, axs = plt.subplots(ncols=4, nrows=3, figsize=(two_col_width, 1.6*single_col_width), sharex='col', sharey='row')
 plt.subplots_adjust(hspace=0.12, wspace=0.0)   # gap between rows so their top and bottom y labels don't overlap
 
 for event_it in event_IDS:
     col = event_it-2
-    ax_cs, ax_rad, ax_acc = axs[0, col], axs[1, col], axs[2, col]
+    ax_mach, ax_rad, ax_acc = axs[0, col], axs[1, col], axs[2, col]
     start_time, end_time, start_ind, end_ind = get_window(event_it)
     handles = []
 
@@ -305,11 +292,16 @@ for event_it in event_IDS:
         if save_dict is None:
             continue
         colour = colours[Radii.index(rad)]
-        lns = ax_cs.plot(save_dict["Time"], sound_speed_kms(save_dict), color=colour, ls='-', lw=1, label="r = "+str(rad)+" au")
+        lns = ax_mach.semilogy(save_dict["Time"], save_dict["Mach_rel"][:, est_ind], color=colour, ls='-', lw=1, label="r = "+str(rad)+" au")
+        ax_mach.semilogy(save_dict["Time"], save_dict["Mach"][:, est_ind], color=colour, ls='--', lw=0.8, alpha=0.6)
         ax_rad.semilogy(save_dict["Time"], save_dict["Bondi_radius"][:, est_ind], color=colour, ls='-', lw=1)
         ax_acc.fill_between(save_dict["Time"], save_dict["BHL_Acc_acc_low"][:, est_ind], save_dict["BHL_Acc_acc_high"][:, est_ind],
                             facecolor=to_rgba(colour, 0.15), edgecolor=colour, linewidth=0.5)
         handles.append(lns[0])
+
+    handles.append(Line2D([], [], color='grey', ls='-', lw=1, label=r"Mach, $|v_{\rm gas}-v_{\rm sink}|/c_s$"))
+    handles.append(Line2D([], [], color='grey', ls='--', lw=0.8, alpha=0.6, label=r"Mach, $|v_{\rm gas}|/c_s$"))
+    ax_mach.yaxis.set_minor_formatter(NullFormatter())   # label decades only
 
     # Reference lines: separation and 0.79 au on the radius row, measured accretion rate on the bottom row
     lns_sep = ax_rad.semilogy(particle_data['time'][start_ind:end_ind], particle_data['separation'][start_ind:end_ind], ls='--', color='k', alpha=0.5, label="Separation")
@@ -328,7 +320,7 @@ for event_it in event_IDS:
             plt.setp(ax.get_yticklabels(), visible=False)
     ax_acc.set_xlabel('Time (yr)', labelpad=-0.2, fontsize=font_size)
     if event_it == 2:
-        ax_cs.set_ylabel(r'$c_s$ (km/s)', labelpad=-0.2, fontsize=font_size)
+        ax_mach.set_ylabel('Mach number', labelpad=-0.2, fontsize=font_size)
         ax_rad.set_ylabel('Bondi radius (au)', labelpad=-0.2, fontsize=font_size)
         ax_acc.set_ylabel(r'Accretion rate (M$_\odot$/yr)', labelpad=-0.2, fontsize=font_size)
         ax_acc.set_ylim([5.e-9, 1.e-4])
@@ -338,9 +330,9 @@ for event_it in event_IDS:
         ax_acc.set_xticklabels(['{:g}'.format(t) for t in xticks[:-1]] + [''])
         legend_handles = handles
 
-axs[2, 0].legend(legend_handles, [h.get_label() for h in legend_handles], loc='upper center', bbox_to_anchor=(2.0, -0.3), ncol=5,
+axs[2, 0].legend(legend_handles, [h.get_label() for h in legend_handles], loc='upper center', bbox_to_anchor=(2.0, -0.3), ncol=4,
                  title=r"BHL estimates ("+estimator_label+r", $\alpha$=1–2 band)", title_fontsize=font_size, fontsize=font_size)
 
-fig.savefig("BHL_cs_radius_acc_Event_multi_rad_"+args.plot_estimator+".png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
-print('Saved figure with sound speed, Bondi radius and BHL accretion')
+fig.savefig("BHL_mach_radius_acc_Event_multi_rad_"+args.plot_estimator+".png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
+print('Saved figure with Mach number, Bondi radius and BHL accretion')
 sys.stdout.flush()
