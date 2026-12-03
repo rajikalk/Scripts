@@ -192,9 +192,10 @@ def style_axes(ax, t_min, t_max):
     ax.tick_params(axis='both', labelsize=font_size, labelfontfamily='sans-serif')
     ax.set_xlim([t_min, t_max])
 
-def add_legend(ax, handles, x_anchor, mode):
-    ax.legend(handles, [h.get_label() for h in handles], loc='upper center', bbox_to_anchor=(x_anchor, -0.25),
-              ncol=min(len(handles), 3), fontsize=font_size,
+def add_legend(ax, handles, x_anchor, y_anchor, mode):
+    # y_anchor (axes fraction) puts the legend's top just under the 'Time (yr)' label
+    ax.legend(handles, [h.get_label() for h in handles], loc='upper center', bbox_to_anchor=(x_anchor, y_anchor),
+              ncol=min(len(handles), 3), fontsize=font_size, borderpad=0.2,
               title=LEGEND_TITLES[mode], title_fontsize=font_size)
 
 def shared_ylim(axes_list, values):
@@ -252,7 +253,7 @@ def make_figures(mode, prefix):
         if len(sep_vals) > 0:
             for twin in twins:
                 twin.set_ylim([0.8*np.min(sep_vals), 1.1*np.max(sep_vals)])   # same separation axis in every panel
-    add_legend(axs.flatten()[0], legend_handles, len(event_IDS)/2, mode)
+    add_legend(axs.flatten()[0], legend_handles, len(event_IDS)/2, -0.245, mode)
     fig.savefig(prefix+"_events.pdf", format='pdf', bbox_inches='tight', pad_inches=0.02)
     print("Saved "+prefix+"_events.pdf")
     sys.stdout.flush()
@@ -270,7 +271,7 @@ def make_figures(mode, prefix):
     if twin is not None:
         twin.set_ylabel('Separation (au)', fontsize=font_size)
         twin.set_yscale('log')
-    add_legend(ax, handles, 0.5, mode)
+    add_legend(ax, handles, 0.5, -0.21, mode)
     fig.savefig(prefix+"_all.pdf", format='pdf', bbox_inches='tight', pad_inches=0.02)
     print("Saved "+prefix+"_all.pdf")
     sys.stdout.flush()
