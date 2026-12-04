@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import matplotlib.colors as mcolors
 import matplotlib.cm as cm
+import matplotlib.ticker as ticker
 import sys
 import os
 import yt
@@ -114,8 +115,10 @@ for pick_file in pickle_files:
             axs.flatten()[1].semilogy(particle_data['time'][t_start:t_end], np.array(particle_data['mdot'][t_start:t_end]).T[part], color=proj_colours[cit], ls="-")
     axs.flatten()[1].set_ylabel('Accretion rate (M$_\odot$/yr)', size=font_size, labelpad=-1)
     #axs.flatten()[0].set_title('Sink no ' + str(sink_ind))
-    axs.flatten()[1].set_ylim([1.e-8, 1.e-5])
+    axs.flatten()[1].set_ylim([1.e-8, 1.e-4])
     #axs.flatten()[1].tick_params(axis='both', direction='in', top=True, right=True)
+    axs.flatten()[1].yaxis.set_minor_locator(ticker.LogLocator(base=10.0, subs=np.arange(2, 10), numticks=12))
+    axs.flatten()[1].yaxis.set_minor_formatter(ticker.NullFormatter())
     axs.flatten()[1].tick_params(axis='both', which='both', direction='in', top=True, right=True)
     print("plotted Accretion rate")
     

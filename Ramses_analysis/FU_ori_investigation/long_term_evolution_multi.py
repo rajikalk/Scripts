@@ -81,7 +81,8 @@ page_height = 10.62472 #inches
 font_size = 10
 
 plt.clf()
-fig, axs = plt.subplots(ncols=1, nrows=3, figsize=(two_col_width, 2*single_col_width), sharex=True)
+# Four panels: separation, eccentricity, mass ratio, accretion rate
+fig, axs = plt.subplots(ncols=1, nrows=4, figsize=(two_col_width, (8/3)*single_col_width), sharex=True)
 plt.subplots_adjust(hspace=0.06)
 smoothing_window = 1000
 do_smoothing = False
@@ -102,11 +103,15 @@ axs.flatten()[1].set_yscale('log')
 axs.flatten()[1].tick_params(axis='both', direction='in', top=True, right=True)
 axs.flatten()[0].set_ylabel('Separation (AU)')
 #axs.flatten()[2].set_xlabel('Time since candidate formation (yr)')
-axs.flatten()[2].set_xlabel('Simulation Time (Myr)', labelpad=2)
-# Line up the three y-axis labels (Eccentricity's tick labels are narrower, so its label sat further right)
+# Accretion rate of the candidate (log scale), in the bottom panel
+axs.flatten()[3].set_ylabel('$\dot{M}_{cand.}$ (M$_\odot$/yr)')
+axs.flatten()[3].set_yscale('log')
+axs.flatten()[3].tick_params(axis='both', which='both', direction='in', top=True, right=True)
+axs.flatten()[3].set_xlabel('Simulation Time (Myr)', labelpad=2)
+# Line up the y-axis labels (Eccentricity's tick labels are narrower, so its label sat further right)
 fig.align_ylabels(axs.flatten())
 # Times are plotted in yr; the tick labels show them in Myr (shared x axis, so this covers all panels)
-axs.flatten()[2].xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda x, pos: '{:g}'.format(x/1.e6)))
+axs.flatten()[3].xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda x, pos: '{:g}'.format(x/1.e6)))
 axs.flatten()[0].set_ylim([5, 1e3])
 #axs.flatten()[0].axhline(y=16.6, color='k', ls='--', label="r$_{soft}$")
 #axs.flatten()[0].axhline(y=16.6, color='k', ls='--', lw=0.5)
@@ -362,11 +367,23 @@ for sink_ind in sink_inds:
                             axs.flatten()[1].plot(smooth_t[match_inds], smooth_e[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
                             axs.flatten()[0].plot(smooth_t[match_inds], smooth_sep[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
 
+                # Accretion rate of the candidate: it doesn't depend on which sink is closest,
+                # so it is drawn once per candidate rather than once per companion
+                mdot_t = np.array(particle_data['time']+sink_form_time.value)
+                mdot = np.array(particle_data['mdot'])
+                axs.flatten()[3].semilogy(mdot_t, mdot, alpha=0.1, ls=linestyle, color=plot_colour, lw=0.75)
+                if highlight == 'window':
+                    axs.flatten()[3].plot(mdot_t[start_it:end_it], mdot[start_it:end_it], alpha=1, ls=linestyle, color=plot_colour)
+                elif highlight == 'matches':
+                    axs.flatten()[3].plot(mdot_t[match_inds], mdot[match_inds], ls='none', marker='o', ms=2, color=plot_colour)
+
         # Eccentricity (log) limits: 0.1 up to the highest match value ('matches') or 1.5 ('window')
         e_top = 1.5
         if highlight == 'matches' and max_match_e > 0.1:
             e_top = max_match_e
         axs.flatten()[1].set_ylim(bottom=0.1, top=e_top)
+        # Zero accretion is stored as 1e-12 Msun/yr; the bottom limit keeps those points from stretching the axis
+        axs.flatten()[3].set_ylim(bottom=1.e-8)
         if highlight == 'matches':
             # Skipped while still 0 (no valid match values yet), to avoid a zero-height axis
             if max_match_q > 0:
