@@ -225,7 +225,7 @@ def values_in(t_min, t_max, mode):
 #------------------------------------------------------
 def make_figures(mode, prefix):
     # Figure 1: one panel per burst event
-    fig, axs = plt.subplots(ncols=len(event_IDS), nrows=1, figsize=(two_col_width, 0.6*single_col_width), sharey=True)
+    fig, axs = plt.subplots(ncols=len(event_IDS), nrows=1, figsize=(two_col_width, 0.45*single_col_width), sharey=True)
     plt.subplots_adjust(wspace=0.0)
     all_vals, twins = [], []
     for event_it in event_IDS:
@@ -266,7 +266,7 @@ def make_figures(mode, prefix):
     # Figure 2: the whole run
     t_all = np.concatenate(([] if gas_data is None else [gas_data["Time"]]) + ([] if sink_data is None else [sink_data["Time"]]))
     t_min, t_max = np.min(t_all), np.max(t_all)
-    fig, ax = plt.subplots(figsize=(two_col_width, 0.6*single_col_width))
+    fig, ax = plt.subplots(figsize=(two_col_width, 0.45*single_col_width))
     handles, twin = plot_speeds(ax, t_min, t_max, mode)
     style_axes(ax, t_min, t_max)
     ax.set_ylabel('Speed (km/s)', labelpad=-0.2, fontsize=font_size)
