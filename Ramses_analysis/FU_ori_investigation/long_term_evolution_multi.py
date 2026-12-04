@@ -370,7 +370,7 @@ for sink_ind in sink_inds:
                 # Accretion rate of the candidate: it doesn't depend on which sink is closest,
                 # so it is drawn once per candidate rather than once per companion
                 mdot_t = np.array(particle_data['time']+sink_form_time.value)
-                # Accretion rates are multiplied by 2
+                # Accretion rates are plotted x2 to undo the 50% accretion fudge factor from the turbulent ISM sims, which should have been removed for the zoom-ins
                 mdot = 2*np.array(particle_data['mdot'])
                 axs.flatten()[3].semilogy(mdot_t, mdot, alpha=0.1, ls=linestyle, color=plot_colour, lw=0.75)
                 if highlight == 'window':

@@ -208,10 +208,11 @@ while fit < no_frames:
             ax1.set_ylim([1.e-9, 1.e-4])
             
             plot_ind = np.argmin(abs(np.array(particle_data['time']) - time_val))
-            ax1.semilogy(particle_data['time'][:plot_ind], particle_data['mdot'].T[0][:plot_ind], color='cyan', linewidth=0.5)
-            ax1.semilogy(particle_data['time'][:plot_ind], particle_data['mdot'].T[1][:plot_ind], color='magenta', linewidth=0.5)
-            ax1.scatter(particle_data['time'][plot_ind], particle_data['mdot'].T[0][plot_ind], marker='o', color='cyan', s=3)
-            ax1.scatter(particle_data['time'][plot_ind], particle_data['mdot'].T[1][plot_ind], marker='o', color='magenta', s=3)
+            # Accretion rates are plotted x2 to undo the 50% accretion fudge factor from the turbulent ISM sims, which should have been removed for the zoom-ins
+            ax1.semilogy(particle_data['time'][:plot_ind], 2*particle_data['mdot'].T[0][:plot_ind], color='cyan', linewidth=0.5)
+            ax1.semilogy(particle_data['time'][:plot_ind], 2*particle_data['mdot'].T[1][:plot_ind], color='magenta', linewidth=0.5)
+            ax1.scatter(particle_data['time'][plot_ind], 2*particle_data['mdot'].T[0][plot_ind], marker='o', color='cyan', s=3)
+            ax1.scatter(particle_data['time'][plot_ind], 2*particle_data['mdot'].T[1][plot_ind], marker='o', color='magenta', s=3)
             #del time_val, plot_ind
             gc.collect()
             

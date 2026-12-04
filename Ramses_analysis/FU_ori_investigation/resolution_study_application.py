@@ -110,9 +110,10 @@ for pick_file in pickle_files:
     
     for part in range(len(L_tot[t_start:t_end].T)):
         if part == 0:
-            axs.flatten()[1].semilogy(particle_data['time'][t_start:t_end], np.array(particle_data['mdot'][t_start:t_end]).T[part], label=label[pickle_files.index(pick_file)], color=proj_colours[cit], ls=":")
+            # Accretion rates are plotted x2 to undo the 50% accretion fudge factor from the turbulent ISM sims, which should have been removed for the zoom-ins
+            axs.flatten()[1].semilogy(particle_data['time'][t_start:t_end], 2*np.array(particle_data['mdot'][t_start:t_end]).T[part], label=label[pickle_files.index(pick_file)], color=proj_colours[cit], ls=":")
         else:
-            axs.flatten()[1].semilogy(particle_data['time'][t_start:t_end], np.array(particle_data['mdot'][t_start:t_end]).T[part], color=proj_colours[cit], ls="-")
+            axs.flatten()[1].semilogy(particle_data['time'][t_start:t_end], 2*np.array(particle_data['mdot'][t_start:t_end]).T[part], color=proj_colours[cit], ls="-")
     axs.flatten()[1].set_ylabel('Accretion rate (M$_\odot$/yr)', size=font_size, labelpad=-1)
     #axs.flatten()[0].set_title('Sink no ' + str(sink_ind))
     axs.flatten()[1].set_ylim([1.e-8, 1.e-4])
@@ -124,7 +125,7 @@ for pick_file in pickle_files:
     
     '''
     for part in range(len(L_tot[t_start:t_end].T)):
-        axs.flatten()[1].semilogy(particle_data['time'][t_start:t_end], np.array(particle_data['mdot'][t_start:t_end]).T[part], color=proj_colours[cit])
+        axs.flatten()[1].semilogy(particle_data['time'][t_start:t_end], 2*np.array(particle_data['mdot'][t_start:t_end]).T[part], color=proj_colours[cit])
     axs.flatten()[1].set_ylabel('Accretion rate (Msun/yr)')
     axs.flatten()[1].set_ylim(bottom=1.e-9)
     '''

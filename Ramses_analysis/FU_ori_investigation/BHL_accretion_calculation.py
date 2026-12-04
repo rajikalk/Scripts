@@ -326,7 +326,8 @@ if rank == 0:
     ax.set_title("Burst event "+str(event_it), y=0.8)
     start_ind = np.argmin(abs(particle_data['time']-start_time))
     end_ind = np.argmin(abs(particle_data['time']-end_time))
-    mdot = particle_data['mdot'].T[1][start_ind:end_ind]
+    # Accretion rates are plotted x2 to undo the 50% accretion fudge factor from the turbulent ISM sims, which should have been removed for the zoom-ins
+    mdot = 2*particle_data['mdot'].T[1][start_ind:end_ind]
     lns1 = ax.semilogy(particle_data['time'][start_ind:end_ind], mdot, color='b', ls='-', label="Accretion rate")
     band = ax.fill_between(save_dict["Time"], bhl_low, bhl_high, facecolor=to_rgba('g', 0.3), edgecolor='g', linewidth=0.5,
                            label="BHL prediction ("+args.plot_estimator.replace('_', '-')+r", $\alpha$=1–2)")

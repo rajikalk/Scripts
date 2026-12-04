@@ -217,10 +217,11 @@ if rank == 0:
     start_ind = np.argmin(abs(particle_data['time']-start_time))
     end_ind = np.argmin(abs(particle_data['time']-end_time))
     #axes_1.semilogy(particle_data['time'][start_ind:end_ind], particle_data['mdot'].T[0][start_ind:end_ind], color='b', ls=':')
-    lns1 = plt.semilogy(particle_data['time'][start_ind:end_ind], particle_data['mdot'].T[1][start_ind:end_ind], color='b', ls='-', label="Accretion rate")
+    # Accretion rates are plotted x2 to undo the 50% accretion fudge factor from the turbulent ISM sims, which should have been removed for the zoom-ins
+    lns1 = plt.semilogy(particle_data['time'][start_ind:end_ind], 2*particle_data['mdot'].T[1][start_ind:end_ind], color='b', ls='-', label="Accretion rate")
     BHL_mean = (save_dict["BHL_Acc_acc_low"]+save_dict["BHL_Acc_acc_high"])/2
     lns3 = plt.semilogy(save_dict["Time"], BHL_mean, color='g', ls=':', label="BHL_mean")
-    plt.ylim([np.min(particle_data['mdot'].T[1][start_ind:end_ind]), np.max(particle_data['mdot'].T[1][start_ind:end_ind])])
+    plt.ylim([np.min(2*particle_data['mdot'].T[1][start_ind:end_ind]), np.max(2*particle_data['mdot'].T[1][start_ind:end_ind])])
     plt.fill_between(save_dict["Time"], save_dict["BHL_Acc_acc_low"], save_dict["BHL_Acc_acc_high"], color='g', alpha=0.5, label="BHL prediction")
     axes_1_twin = plt.twinx()
     lns2 = axes_1_twin.plot(particle_data['time'][start_ind:end_ind], particle_data['separation'][start_ind:end_ind], ls='--', color='k', alpha=0.5, label="Separation")

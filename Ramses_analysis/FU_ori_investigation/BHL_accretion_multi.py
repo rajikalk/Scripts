@@ -162,7 +162,8 @@ for event_it in event_IDS:
     ax = axs.flatten()[event_it-2]
     start_time, end_time, start_ind, end_ind = get_window(event_it)
     handles = []
-    lns1 = ax.semilogy(particle_data['time'][start_ind:end_ind], particle_data['mdot'].T[1][start_ind:end_ind], color='k', ls='-', label="Accretion rate")
+    # Accretion rates are plotted x2 to undo the 50% accretion fudge factor from the turbulent ISM sims, which should have been removed for the zoom-ins
+    lns1 = ax.semilogy(particle_data['time'][start_ind:end_ind], 2*particle_data['mdot'].T[1][start_ind:end_ind], color='k', ls='-', label="Accretion rate")
     handles.append(lns1[0])
 
     for rad in Radii:
@@ -298,7 +299,7 @@ for event_it in event_IDS:
     # Reference lines: separation and 0.79 au on the radius row, measured accretion rate on the bottom row
     lns_sep = ax_rad.semilogy(particle_data['time'][start_ind:end_ind], particle_data['separation'][start_ind:end_ind], ls='--', color='k', alpha=0.5, label="Separation")
     hline = ax_rad.axhline(0.79, ls=':', color='k', alpha=0.7, lw=1, label="0.79 au")
-    lns_acc = ax_acc.semilogy(particle_data['time'][start_ind:end_ind], particle_data['mdot'].T[1][start_ind:end_ind], color='k', ls='-', lw=1, label="Accretion rate")
+    lns_acc = ax_acc.semilogy(particle_data['time'][start_ind:end_ind], 2*particle_data['mdot'].T[1][start_ind:end_ind], color='k', ls='-', lw=1, label="Accretion rate")
     if event_it == event_IDS[-1]:
         # Reference lines get their own legends in the right-most panels; the main legend lists the radii
         ax_rad.legend([lns_sep[0], hline], ["Separation", "0.79 au"], loc='upper right', fontsize=font_size, framealpha=0.7, handlelength=1.5)
