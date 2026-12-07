@@ -49,7 +49,7 @@ axs.flatten()[1].tick_params(axis='both', direction='in', top=True, right=True)
 
 axs.flatten()[2].semilogy(age, particle_data['separation'])
 axs.flatten()[2].set_ylim([np.min(particle_data['separation']), np.max(particle_data['separation'])])
-axs.flatten()[2].set_ylabel('Separation (AU)')
+axs.flatten()[2].set_ylabel('Separation (au)')
 axs.flatten()[2].tick_params(axis='both', direction='in', top=True, right=True)
 
 axs.flatten()[3].plot(age, particle_data['eccentricity'])

@@ -118,8 +118,8 @@ def sim_info(ds,args):
     return sim_info
 
 def image_properties(X, Y, args, sim_info):
-    xlabel = 'Distance from center (AU)'
-    ylabel = 'Distance from center (AU)'
+    xlabel = 'Distance from center (au)'
+    ylabel = 'Distance from center (au)'
     xlim = [np.min(X), np.max(X)]
     ylim = [np.min(Y), np.max(Y)]
     return xlabel, ylabel, xlim, ylim

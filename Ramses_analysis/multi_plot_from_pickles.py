@@ -508,7 +508,7 @@ for it in range(len(positions)):
         if positions[it][0] == 1 and positions[it][1] == 1:
             axes_dict[ax_label].legend(loc='best')
         if positions[it][1] == rows:
-            axes_dict[ax_label].xlabel('Log Separation (AU)')
+            axes_dict[ax_label].xlabel('Log Separation (au)')
         axes_dict[ax_label].ylabel('Companion Frequency')
         axes_dict[ax_label].xlim([bin_centers[0]-0.25,bin_centers[-1]+0.25])
         axes_dict[ax_label].ylim(bottom=0.0)
@@ -597,7 +597,7 @@ for it in range(len(positions)):
             subplot_title = subplot_title + ':' +str(N_instances[0])+ ' instances over '+str(Times[-1]-Times[0])+'yr'
             axes_dict[ax_label].text(0.75, 0.15, subplot_title)
         if positions[it][1] == rows:
-            axes_dict[ax_label].set_xlabel('Log Separation (AU)')
+            axes_dict[ax_label].set_xlabel('Log Separation (au)')
             max_y_lim = np.ceil(max_y_lim*10)/10
             axes_dict[ax_label].set_ylim([0.0, max_y_lim])
             axes_dict[ax_label].set_xlim([bin_centers[0]-0.25,bin_centers[-1]+0.25])

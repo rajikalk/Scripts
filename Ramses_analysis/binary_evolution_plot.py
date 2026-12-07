@@ -343,7 +343,7 @@ ax3.semilogy(particle_data['time'], particle_data['period'])
 ax3.set_ylabel('Period (yr)')
 
 ax4.semilogy(particle_data['time'], particle_data['separation'])
-ax4.set_ylabel('Separation (AU)')
+ax4.set_ylabel('Separation (au)')
 ax4.set_xlabel('Time (yr)')
 
 plt.savefig("paper_data.pdf", bbox_inches='tight', pad_inches=0.02)
@@ -372,7 +372,7 @@ for nit in range(len(labels)):
         ax1.semilogy(particle_data['time'].value, particle_data['dist_from_CoM'].T[nit].value, label=labels[nit], lw=0.5)#, color=line_colour[nit])
     except:
         ax1.semilogy(particle_data['time'].value, particle_data['dist_from_CoM'][nit].value, label=labels[nit], lw=0.5)#, color=line_colour[nit]
-ax1.set_ylabel('Distance from CoM (AU)')
+ax1.set_ylabel('Distance from CoM (au)')
 ax1.legend(loc='upper left')
 ax1.set_ylim(bottom=1.e0)
 plt.setp([ax1.get_xticklabels() for ax2 in fig.axes[:-1]], visible=False)
@@ -716,7 +716,7 @@ if systems_hierarchy != None:
                 ax1.tick_params(axis='y', which='major', direction="in")
                 ax1.tick_params(axis='y', which='minor', direction="in")
                 ax1.tick_params(axis='x', which='major', direction="in")
-                ax1.set_ylabel('Separation (AU)')
+                ax1.set_ylabel('Separation (au)')
 
                 #Plot accretion
                 for pit in range(len(labels)):
@@ -805,7 +805,7 @@ if systems_hierarchy != None:
                                 except:
                                     ax1.axvline(match_times, alpha=thres_it, color=proj_colours[proj], lw=2)
                     
-                ax1.set_ylabel('Separation (AU)')
+                ax1.set_ylabel('Separation (au)')
                 ax1.axhline(y=25, color='k')
                 plt.setp([ax1.get_xticklabels() for ax2 in fig.axes[:-1]], visible=False)
                 if args.end_time != None:

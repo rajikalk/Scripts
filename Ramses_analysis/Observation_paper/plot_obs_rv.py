@@ -25,8 +25,8 @@ title = "HDCO"
 
 plt.clf()
 fig, ax = plt.subplots()
-ax.set_xlabel('$x$ (AU)', labelpad=-1, fontsize=text_font)
-ax.set_ylabel('$y$ (AU)', fontsize=text_font) #, labelpad=-20
+ax.set_xlabel('$x$ (au)', labelpad=-1, fontsize=text_font)
+ax.set_ylabel('$y$ (au)', fontsize=text_font) #, labelpad=-20
 ax.set_xlim(xlim)
 ax.set_ylim(ylim)
 

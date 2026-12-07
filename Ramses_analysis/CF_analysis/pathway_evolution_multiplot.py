@@ -287,7 +287,7 @@ plt.errorbar(masses, Mean_grads[2], yerr=Std_grads[2], label='Dynamical Capture'
 plt.errorbar(masses, Mean_grads[3], yerr=Std_grads[3], label='Other', color='orange')
 plt.legend()
 plt.xlabel('Gas Mass')
-plt.ylabel('Inspiral rate (Log$_{10}$(AU/yr))')
+plt.ylabel('Inspiral rate (Log$_{10}$(au/yr))')
 plt.savefig('inspiral_rate_comparison_means')
 
 #==============================================================================
@@ -299,7 +299,7 @@ plt.errorbar(masses, Grad_over_sep_mean[2], yerr=Grad_over_sep_std[2], label='Dy
 plt.errorbar(masses, Grad_over_sep_mean[3], yerr=Grad_over_sep_std[3], label='Other', color='orange')
 plt.legend()
 plt.xlabel('Gas Mass')
-plt.ylabel('Inspiral rate (Log$_{10}$(AU/yr))')
+plt.ylabel('Inspiral rate (Log$_{10}$(au/yr))')
 plt.savefig('inspiral_rate_comparison_means')
 
 #==============================================================================
@@ -350,8 +350,8 @@ axs[1].text(6500, -0.1, "Baseline=$10\,000\,\mathrm{yr}$", zorder=11, size=font_
 
 axs[0].legend(loc='best', fontsize=font_size)
 axs[1].set_xlabel('Molecular cloud mass (M$_\odot$)', size=font_size)
-axs[0].set_ylabel('Inspiral rate (Log$_{10}$(AU/yr))', size=font_size)
-axs[1].set_ylabel('Inspiral rate (Log$_{10}$(AU/yr))', size=font_size)
+axs[0].set_ylabel('Inspiral rate (Log$_{10}$(au/yr))', size=font_size)
+axs[1].set_ylabel('Inspiral rate (Log$_{10}$(au/yr))', size=font_size)
 #plt.ylim(top=1.5)
 plt.savefig('inspiral_rate_comparison_medians.pdf', bbox_inches='tight', pad_inches=0.02)
 

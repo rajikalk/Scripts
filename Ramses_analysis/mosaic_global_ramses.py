@@ -247,9 +247,9 @@ for fit in range(frame_no):
                 
                 mym.annotate_particles(axes_dict[ax_label], part_info['particle_position'], part_info['accretion_rad'], limits=[xlim, ylim], annotate_field=None)
                 
-                axes_dict[ax_label].set_xlabel('$x$ (AU)', labelpad=-1, fontsize=args.text_font)
+                axes_dict[ax_label].set_xlabel('$x$ (au)', labelpad=-1, fontsize=args.text_font)
                 if positions[pit][0] == 1:
-                    axes_dict[ax_label].set_ylabel('$y$ (AU)', labelpad=-20, fontsize=args.text_font)
+                    axes_dict[ax_label].set_ylabel('$y$ (au)', labelpad=-20, fontsize=args.text_font)
                 
                 if positions[pit][0] != 1:
                     yticklabels = axes_dict[ax_label].get_yticklabels()
@@ -384,7 +384,7 @@ for fit in range(frame_no):
                 
                 
                 if positions[pit][0] == 1:
-                    axes_dict[ax_label].set_ylabel('$y$ (AU)', labelpad=-20, fontsize=args.text_font)
+                    axes_dict[ax_label].set_ylabel('$y$ (au)', labelpad=-20, fontsize=args.text_font)
                 
                 if positions[pit][0] != 1:
                     yticklabels = axes_dict[ax_label].get_yticklabels()

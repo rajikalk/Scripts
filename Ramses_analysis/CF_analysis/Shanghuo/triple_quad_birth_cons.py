@@ -464,8 +464,8 @@ for pick_it in range(len(pickle_files)):
                                 X_vel, Y_vel = np.meshgrid(x_ind, y_ind)
                                       
                                 has_particles = True
-                                xabel = "X (AU)"
-                                yabel = "Y (AU)"
+                                xabel = "X (au)"
+                                yabel = "Y (au)"
                                 plt.clf()
                                 fig, ax = plt.subplots()
                                 ax.set_xlabel(xabel, labelpad=-1, fontsize=10)
@@ -787,8 +787,8 @@ for pick_it in range(len(pickle_files)):
                                     X_vel, Y_vel = np.meshgrid(x_ind, y_ind)
                                           
                                     has_particles = True
-                                    xabel = "X (AU)"
-                                    yabel = "Y (AU)"
+                                    xabel = "X (au)"
+                                    yabel = "Y (au)"
                                     plt.clf()
                                     fig, ax = plt.subplots()
                                     ax.set_xlabel(xabel, labelpad=-1, fontsize=10)

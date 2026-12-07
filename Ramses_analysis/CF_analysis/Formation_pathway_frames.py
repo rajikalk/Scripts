@@ -424,8 +424,8 @@ if args.make_bound_frames == 'True':
                 X_vel, Y_vel = np.meshgrid(x_ind, y_ind)
                       
                 has_particles = True
-                xabel = "X (AU)"
-                yabel = "Y (AU)"
+                xabel = "X (au)"
+                yabel = "Y (au)"
                 plt.clf()
                 fig, ax = plt.subplots()
                 ax.set_xlabel(xabel, labelpad=-1, fontsize=10)
@@ -716,8 +716,8 @@ if args.make_unbound_frames == 'True':
                 X_vel, Y_vel = np.meshgrid(x_ind, y_ind)
                       
                 has_particles = True
-                xabel = "X (AU)"
-                yabel = "Y (AU)"
+                xabel = "X (au)"
+                yabel = "Y (au)"
                 plt.clf()
                 fig, ax = plt.subplots()
                 ax.set_xlabel(xabel, labelpad=-1, fontsize=10)
@@ -1069,8 +1069,8 @@ if args.make_dynamical_frames == 'True':
                 #X_vel, Y_vel = np.meshgrid(x_ind, y_ind)
                       
                 has_particles = True
-                xabel = "X (AU)"
-                yabel = "Y (AU)"
+                xabel = "X (au)"
+                yabel = "Y (au)"
                 plt.clf()
                 fig, ax = plt.subplots()
                 ax.set_xlabel(xabel, labelpad=-1, fontsize=10)

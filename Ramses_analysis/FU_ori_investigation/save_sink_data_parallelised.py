@@ -268,7 +268,7 @@ for path in Cleaned_dirs:
                         plt.axhline(y=d_min, color='r')
                         plt.xlabel('Time (yr)')
                         plt.xlim()
-                        plt.ylabel('Separation (AU)')
+                        plt.ylabel('Separation (au)')
                         plt.title('Sink no ' + str(sink_ind) + " with companion tags " + str(particle_data['particle_tag'][1:]))
                         plt.savefig(save_dir +pickle_name.split('.pkl')[0].split('data_')[-1]+'_separation_vs_time_sink.png')
                 '''
@@ -441,7 +441,7 @@ for path in Cleaned_dirs:
             plt.axhline(y=d_min, color='r')
             plt.xlabel('Time (yr)')
             plt.xlim()
-            plt.ylabel('Separation (AU)')
+            plt.ylabel('Separation (au)')
             unique_comps = np.unique(particle_data['closest_sink'], return_index=True)[0][np.argsort(np.unique(particle_data['closest_sink'], return_index=True)[1])]
             plt.title('Sink no ' + str(sink_ind) + " with companion tags " + str(unique_comps))
             plt.savefig(save_dir +pickle_name.split('.pkl')[0].split('data_')[-1]+'_separation_vs_time_sink.png')

@@ -53,7 +53,7 @@ particle_pickles = [['/home/100/rlk100/rlk/RAMSES/Analysis/Sink_pickles/particle
 length_unit = yt.YTQuantity(4.0,"pc")
 r_acc = [np.round(length_unit.in_units('au')/(2**18)*4, decimals=2), np.round(length_unit.in_units('au')/(2**19)*4, decimals=2), np.round(length_unit.in_units('au')/(2**20)*4, decimals=2), np.round(length_unit.in_units('au')/(2**21)*4, decimals=2)]
 
-res_label = ["$\Delta x=3.15$AU", "$\Delta x=1.57$AU", "$\Delta x=0.79$AU", "$\Delta x=0.39$AU"]
+res_label = ["$\Delta x=3.15$au", "$\Delta x=1.57$au", "$\Delta x=0.79$au", "$\Delta x=0.39$au"]
 proj_colours = ['tab:blue', 'tab:orange', 'tab:green', 'tab:red', 'tab:purple', 'tab:brown', 'tab:pink', 'tab:gray']
 x_right_lim = [12000, 9000, 10000, 4000, 1750]
 left_lower_lim = [1.e-9, 1.e-12, 1.e-12, 1.e-10, 1.e-7] #[None, 1.e-9, 1.e-9, 1.e-9, None]
@@ -133,7 +133,7 @@ for plot_sink in plot_sinks:
     axs.flatten()[sink_it].set_ylabel("Accretion rate (M$_\odot$/yr)")
     axs.flatten()[sink_it].tick_params(axis='both', direction='in', top=True)
     axs.flatten()[sink_it].set_ylim([1.e-9, 5.e-4])
-    ax0.set_ylabel('Separation (AU)')
+    ax0.set_ylabel('Separation (au)')
     #if right_upper_lim[sink_it] == None:
     #    ax0.set_ylim(bottom=y_lower_lim)
     #else:

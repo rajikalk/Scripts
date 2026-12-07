@@ -197,7 +197,7 @@ CF_errs = np.array(CF_errs)
 plt.clf()
 plt.bar(bin_centers, CF_per_bin_Tobin, yerr=CF_errs, width=0.25, fill=False, edgecolor='black')
 plt.ylabel("Companion Frequency")
-plt.xlabel("Log (AU)")
+plt.xlabel("Log (au)")
 #plt.xlim([1,4])
 #plt.ylim([0, 0.2])
 plt.xlim([bin_centers[0]-0.25,bin_centers[-1]+0.25])
@@ -935,7 +935,7 @@ if rank == 0:
         plt.bar(bin_centers, CF_per_bin_Tobin, width=0.25, edgecolor='black', alpha=0.5, label="Tobin et al")
         S_bins = S_bins[1:]
     plt.legend(loc='best')
-    plt.xlabel('Log Separation (AU)')
+    plt.xlabel('Log Separation (au)')
     plt.ylabel('Companion Frequency')
     plt.xlim([bin_centers[0]-0.25,bin_centers[-1]+0.25])
     plt.ylim(bottom=0.0)
@@ -998,7 +998,7 @@ if rank == 0:
             axes_dict[ax_label].set_xlabel("CF")
             axes_dict[ax_label].tick_params(axis="x",direction="in")
             axes_dict[ax_label].tick_params(axis="y",direction="in")
-        time_text = plt.text(0.08, 1500, 'Log Separtion (AU) = ['+str(np.log10(S_bins)[bit])+','+str(np.log10(S_bins)[bit+1])+']', va="center", ha="left", color='k')
+        time_text = plt.text(0.08, 1500, 'Log Separtion (au) = ['+str(np.log10(S_bins)[bit])+','+str(np.log10(S_bins)[bit+1])+']', va="center", ha="left", color='k')
         
         #err_bins = np.linspace(0, 0.4, 41)
         err_bins = np.linspace(0, 0.4, 21)
@@ -1049,7 +1049,7 @@ if rank == 0:
         plt.bar(bin_centers[1:], CF_median, yerr=CF_err.T, edgecolor='k', label="CF Simulations", width=0.25, alpha=0.5)
     plt.bar(bin_centers, CF_per_bin_Tobin, width=0.25, edgecolor='black', alpha=0.5, label="Tobin et al")
     plt.legend(loc='best')
-    plt.xlabel('Log Separation (AU)')
+    plt.xlabel('Log Separation (au)')
     plt.ylabel('Companion Frequency')
     plt.xlim([bin_centers[0]-0.25,bin_centers[-1]+0.25])
     plt.ylim(bottom=0.0)
@@ -1064,7 +1064,7 @@ if rank == 0:
     plt.bar(bin_centers, CF_sum, width=0.25, edgecolor='black', alpha=0.5, label="Simulation")
     plt.bar(bin_centers, CF_per_bin_Tobin, width=0.25, edgecolor='black', alpha=0.5, label="Tobin et al")
     plt.legend(loc='best')
-    plt.xlabel('Log Separation (AU)')
+    plt.xlabel('Log Separation (au)')
     plt.ylabel('Companion Frequency')
     plt.xlim([bin_centers[0]-0.25,bin_centers[-1]+0.25])
     plt.ylim(bottom=0.0)
@@ -1087,7 +1087,7 @@ if rank == 0:
             plt.semilogy(x,All_unique_systems[key],c=cmap(c_it-1),alpha=0.5, lw=0.5)
     plt.colorbar(dummie_cax, ticks=c).set_label("Number of components")
     plt.xlabel("No. timesteps")
-    plt.ylabel("Log Separation (AU)")
+    plt.ylabel("Log Separation (au)")
     plt.xlim(left=0.0)
     plt.savefig(savedir + args.figure_prefix + "Separation_unique_systems.jpg")
 
@@ -1101,7 +1101,7 @@ if rank == 0:
         plt.clf()
         Median_hist, bins = np.histogram(Median_separation, bins=S_bins)
         plt.bar(((np.log10(S_bins[:-1])+np.log10(S_bins[1:]))/2), Median_hist, width=0.25, fill=False, edgecolor='black')
-        plt.xlabel('Median Log Separation (AU)')
+        plt.xlabel('Median Log Separation (au)')
         plt.savefig(savedir + args.figure_prefix + "Median_Separation_N_less_than_"+str(n_cut)+"_Unique_Systems_hist.jpg")
 
     N_components = []
@@ -1248,7 +1248,7 @@ if rank == 0:
     for bin_bound in S_bins:
         plt.axhline(y=bin_bound, color='k')
     plt.xlabel("Time ($t_{ff}$)")
-    plt.ylabel("Log Separation (AU)")
+    plt.ylabel("Log Separation (au)")
     plt.savefig("Separation_evolution.jpg")
     '''
   

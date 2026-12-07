@@ -66,7 +66,7 @@ for pickle_f in pickle_files:
     if fig_counter == 0:
         axs[fig_counter].legend(loc='best')
     if fig_counter == len(pickle_files)-1:
-        axs[fig_counter].set_xlabel('Log Separation (AU)')
+        axs[fig_counter].set_xlabel('Log Separation (au)')
     if fig_counter != len(pickle_files)-1:
         plt.setp([axs[fig_counter].get_xticklabels()], visible=False)
         plt.setp([axs[fig_counter].get_yticklabels()[0]], visible=False)

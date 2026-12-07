@@ -466,7 +466,7 @@ if rank == 0:
         plt.axhline(y=bin_bound, color='k')
     plt.axhline(y=8, color='k', ls='--')
     plt.xlabel("Time ($t_{ff}$)")
-    plt.ylabel("Log Separation (AU)")
+    plt.ylabel("Log Separation (au)")
     plt.ylim(bottom=1)
     plt.savefig("Separation_evolution.jpg")
     plt.savefig("Separation_evolution.pdf")

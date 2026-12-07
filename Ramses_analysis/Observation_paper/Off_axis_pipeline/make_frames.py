@@ -156,8 +156,8 @@ for pickle_file in pickle_files:
                 vel_rad = gaussian_filter(vel_rad,sigma=beam_rad_pixel)
                 
             time_val = image_dict['time']
-            xabel = 'Distance from center (AU)'
-            yabel = 'Distance from center (AU)'
+            xabel = 'Distance from center (au)'
+            yabel = 'Distance from center (au)'
             
             plt.clf()
             fig, ax = plt.subplots()

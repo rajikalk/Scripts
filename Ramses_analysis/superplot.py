@@ -343,7 +343,7 @@ if rank == 0:
     S_bins = np.logspace(0.75,4,14)
     for bin_bound in S_bins:
         axbig.axhline(y=bin_bound)
-    axbig.set_ylabel('Separation (AU)')
+    axbig.set_ylabel('Separation (au)')
     axbig.set_xlabel('Time (t$_{ff}$)')
     axbig.set_ylim(top=10000)
     axbig.set_xlim([Times[0], Times[-1]])

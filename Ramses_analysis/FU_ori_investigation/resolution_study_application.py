@@ -49,7 +49,7 @@ else:
 length_unit = yt.YTQuantity(4.0,"pc")
 r_acc = [np.round(length_unit.in_units('au')/(2**18)*4, decimals=2), np.round(length_unit.in_units('au')/(2**19)*4, decimals=2), np.round(length_unit.in_units('au')/(2**20)*4, decimals=2), np.round(length_unit.in_units('au')/(2**21)*4, decimals=2)]
 
-label = ["$\Delta x=3.15$AU", "$\Delta x=1.57$AU", "$\Delta x=0.79$AU", "$\Delta x=0.39$AU"]
+label = ["$\Delta x=3.15$au", "$\Delta x=1.57$au", "$\Delta x=0.79$au", "$\Delta x=0.39$au"]
 
 two_col_width = 7.20472 #inches
 single_col_width = 3.50394 #inches
@@ -126,7 +126,7 @@ for pick_file in pickle_files:
     axs.flatten()[1].set_ylim(bottom=1.e-9)
     '''
     axs.flatten()[2].semilogy(particle_data['time'][t_start:t_end], np.array(particle_data['separation'][t_start:t_end]), color=proj_colours[cit], linestyle='-')
-    axs.flatten()[2].set_ylabel('Separation (AU)', size=font_size, labelpad=-1)
+    axs.flatten()[2].set_ylabel('Separation (au)', size=font_size, labelpad=-1)
     #axs.flatten()[1].axhline(y=r_acc[cit],c=proj_colours[cit], alpha=0.5)
     if cit == 0:
         axs.flatten()[2].axhline(y=r_acc[cit]*2,c=proj_colours[cit], alpha=0.75, linestyle='--', label='$2r_\mathrm{acc}$')

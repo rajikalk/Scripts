@@ -79,8 +79,8 @@ for pickle_it, Traj_pickle in enumerate(Traj_pickles):
         if pickle_it > 0:
             plt.setp(ax.get_yticklabels(), visible=False)
         else:
-            ax.set_ylabel(r'Distance$_\perp$ (AU)', labelpad=0, fontsize=font_size)
-        ax.set_xlabel(r'Distance$_\parallel$ (AU)', labelpad=-1, fontsize=font_size)
+            ax.set_ylabel(r'Distance$_\perp$ (au)', labelpad=0, fontsize=font_size)
+        ax.set_xlabel(r'Distance$_\parallel$ (au)', labelpad=-1, fontsize=font_size)
         # Hide the right-most x tick label so it doesn't overlap the next panel's left-most one
         plt.setp(ax.get_xticklabels()[-1], visible=False)
 

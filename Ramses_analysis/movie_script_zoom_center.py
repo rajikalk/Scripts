@@ -87,8 +87,8 @@ for fn in yt.parallel_objects(files):
             
             plt.clf()
             fig, ax = plt.subplots()
-            ax.set_xlabel("x (AU)", labelpad=-1, fontsize=12)
-            ax.set_ylabel("y (AU)", fontsize=12) #, labelpad=-20
+            ax.set_xlabel("x (au)", labelpad=-1, fontsize=12)
+            ax.set_ylabel("y (au)", fontsize=12) #, labelpad=-20
             ax.set_xlim([np.min(X), np.max(X)])
             ax.set_ylim([np.min(Y), np.max(Y)])
             

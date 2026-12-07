@@ -431,15 +431,15 @@ for pick_it in range(len(proj_pickles)):
             plt.clf()
             fig, ax = plt.subplots()
             if args.perp_axis == "z":
-                ax.set_xlabel("$x$ (AU)", labelpad=-1, fontsize=args.text_font)
-                ax.set_ylabel("$y$ (AU)", fontsize=args.text_font) #, labelpad=-20
+                ax.set_xlabel("$x$ (au)", labelpad=-1, fontsize=args.text_font)
+                ax.set_ylabel("$y$ (au)", fontsize=args.text_font) #, labelpad=-20
             elif args.perp_axis == "y":
-                ax.set_xlabel("$x$ (AU)", labelpad=-1, fontsize=args.text_font)
-                ax.set_ylabel("$z$ (AU)", fontsize=args.text_font) #, labelpad=-20
+                ax.set_xlabel("$x$ (au)", labelpad=-1, fontsize=args.text_font)
+                ax.set_ylabel("$z$ (au)", fontsize=args.text_font) #, labelpad=-20
                 image = image.T
             else:
-                ax.set_xlabel("$y$ (AU)", labelpad=-1, fontsize=args.text_font)
-                ax.set_ylabel("$z$ (AU)", fontsize=args.text_font) #, labelpad=-20
+                ax.set_xlabel("$y$ (au)", labelpad=-1, fontsize=args.text_font)
+                ax.set_ylabel("$z$ (au)", fontsize=args.text_font) #, labelpad=-20
             ax.set_xlim(xlim)
             ax.set_ylim(ylim)
             

@@ -646,6 +646,6 @@ def sliceplot(ds, X, Y, field, cmap=plt.cm.get_cmap('brg'), log=False, resolutio
 
     ax.set_xlim([np.min(X), np.max(X)])
     ax.set_ylim([np.min(Y), np.max(Y)])
-    ax.set_xlabel('$x$ (AU)', labelpad=-1)
-    ax.set_ylabel('$y$ (AU)', labelpad=-20)
+    ax.set_xlabel('$x$ (au)', labelpad=-1)
+    ax.set_ylabel('$y$ (au)', labelpad=-20)
     return fig, ax, xy, field_grid, weight_field

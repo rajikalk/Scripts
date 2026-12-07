@@ -123,8 +123,8 @@ def sim_info(ds,args):
     return sim_info
 
 def image_properties(X, Y, args, sim_info):
-    xlabel = 'Distance from center (AU)'
-    ylabel = 'Distance from center (AU)'
+    xlabel = 'Distance from center (au)'
+    ylabel = 'Distance from center (au)'
     xlim = [np.min(X), np.max(X)]
     ylim = [np.min(Y), np.max(Y)]
     return xlabel, ylabel, xlim, ylim
@@ -727,9 +727,9 @@ for pickle_file in pickle_files:
             ax.set_xlim(xlim)
             ax.set_ylim(ylim)
             try:
-                title_str = "proj vec:["+str(np.round(args_dict['proj_vector'][0].value*100)/100)+ "," + str(np.round(args_dict['proj_vector'][1].value*100)/100) +"," +str(np.round(args_dict['proj_vector'][2].value*100)/100)+"], companion LOS pos:"+str(int(part_info['particle_position_z'][1]))+"AU"
+                title_str = "proj vec:["+str(np.round(args_dict['proj_vector'][0].value*100)/100)+ "," + str(np.round(args_dict['proj_vector'][1].value*100)/100) +"," +str(np.round(args_dict['proj_vector'][2].value*100)/100)+"], companion LOS pos:"+str(int(part_info['particle_position_z'][1]))+"au"
             except:
-                title_str = "proj vec:["+str(np.round(args_dict['proj_vector'][0]*100)/100)+ "," + str(np.round(args_dict['proj_vector'][1]*100)/100) +"," +str(np.round(args_dict['proj_vector'][2]*100)/100)+"], companion LOS pos:"+str(int(part_info['particle_position_z'][1]))+"AU"
+                title_str = "proj vec:["+str(np.round(args_dict['proj_vector'][0]*100)/100)+ "," + str(np.round(args_dict['proj_vector'][1]*100)/100) +"," +str(np.round(args_dict['proj_vector'][2]*100)/100)+"], companion LOS pos:"+str(int(part_info['particle_position_z'][1]))+"au"
             ax.set_title(title_str)
             
             if None in (cbar_min, cbar_max):
@@ -806,9 +806,9 @@ for pickle_file in pickle_files:
             ax.set_xlim(xlim)
             ax.set_ylim(ylim)
             try:
-                title_str = "proj vec:["+str(np.round(args_dict['proj_vector'][0].value*100)/100)+ "," + str(np.round(args_dict['proj_vector'][1].value*100)/100) +"," +str(np.round(args_dict['proj_vector'][2].value*100)/100)+"], companion LOS pos:"+str(int(part_info['particle_position_z'][1]))+"AU"
+                title_str = "proj vec:["+str(np.round(args_dict['proj_vector'][0].value*100)/100)+ "," + str(np.round(args_dict['proj_vector'][1].value*100)/100) +"," +str(np.round(args_dict['proj_vector'][2].value*100)/100)+"], companion LOS pos:"+str(int(part_info['particle_position_z'][1]))+"au"
             except:
-                title_str = "proj vec:["+str(np.round(args_dict['proj_vector'][0]*100)/100)+ "," + str(np.round(args_dict['proj_vector'][1]*100)/100) +"," +str(np.round(args_dict['proj_vector'][2]*100)/100)+"], companion LOS pos:"+str(int(part_info['particle_position_z'][1]))+"AU"
+                title_str = "proj vec:["+str(np.round(args_dict['proj_vector'][0]*100)/100)+ "," + str(np.round(args_dict['proj_vector'][1]*100)/100) +"," +str(np.round(args_dict['proj_vector'][2]*100)/100)+"], companion LOS pos:"+str(int(part_info['particle_position_z'][1]))+"au"
             ax.set_title(title_str)
             
             if len(m_times) > 1:

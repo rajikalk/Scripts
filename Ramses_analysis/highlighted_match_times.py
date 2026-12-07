@@ -24,6 +24,6 @@ for fit in range(len(pickles)):
     for pit in highlight_times[fit]:
         time_it = np.argmin(abs(particle_data['time'].value-pit))
         axs[fit].plot(pit, sep[time_it], marker='o', color='b')
-    axs[fit].set_ylabel('Separation (AU)')
+    axs[fit].set_ylabel('Separation (au)')
 plt.xlabel('Time (yr)')
 plt.savefig('highlight_times.png')

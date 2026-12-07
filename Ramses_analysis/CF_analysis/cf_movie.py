@@ -202,7 +202,7 @@ for time_it in range(start_time_it, end_time_it):
                 #plt.bar(bin_centers, CF_per_bin_Tobin_Ori, width=0.25, edgecolor='black', alpha=0.5, label="Orion", fill=None, ls='-.')
                 #plt.plot(x,gauss_total)
                 plt.legend(loc='upper right', fontsize=font_size)
-                plt.xlabel('Separation (Log$_{10}$(AU))', fontsize=font_size)
+                plt.xlabel('Separation (Log$_{10}$(au))', fontsize=font_size)
                 plt.ylabel('Companion Frequency', fontsize=font_size)
                 plt.tick_params(axis='both', which='major', labelsize=font_size)
                 plt.tick_params(axis='both', which='minor', labelsize=font_size)

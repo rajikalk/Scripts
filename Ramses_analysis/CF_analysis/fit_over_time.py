@@ -250,7 +250,7 @@ for CF_it in range(len(CF_Array_Full)):
         plt.bar(bin_centers, CF_hist, yerr=curr_errs, edgecolor='k', label="CF Simulations", width=0.25, alpha=0.5)
         plt.bar(bin_centers, CF_per_bin_Tobin_Per, width=0.25, edgecolor='black', alpha=0.5, label="Tobin et al")
         plt.legend(loc='best')
-        plt.xlabel('Log Separation (AU)')
+        plt.xlabel('Log Separation (au)')
         plt.ylabel('Companion Frequency')
         plt.xlim([1, 4])
         plt.ylim(bottom=0.0)

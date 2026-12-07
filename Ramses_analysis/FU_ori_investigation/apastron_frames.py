@@ -173,7 +173,7 @@ for plot_time in plot_times:
     ax.tick_params(axis='both', labelsize=font_size, labelfontfamily='sans-serif')
                     
     if np.remainder(plot_it, (n_frames/2))==0:
-        ax.set_ylabel('AU', fontsize=font_size, labelpad=-5)
+        ax.set_ylabel('au', fontsize=font_size, labelpad=-5)
         #if plot_it == n_frames:
         #    yticklabels = ax.get_yticklabels()
         #    plt.setp(yticklabels[-1], visible=False)
@@ -184,7 +184,7 @@ for plot_time in plot_times:
         xticklabels = ax.get_xticklabels()
         plt.setp(xticklabels, visible=False)
     else:
-        ax.set_xlabel('AU', fontsize=font_size, labelpad=-1)
+        ax.set_xlabel('au', fontsize=font_size, labelpad=-1)
     
     for label in ax.get_xticklabels() + ax.get_yticklabels():
         label.set_fontname('Arial')

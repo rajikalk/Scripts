@@ -141,17 +141,17 @@ def sim_info(ds,args):
 
 def image_properties(X, Y, args, sim_info):
     if args.axis == "xy":
-        xlabel = r"$x$ (AU)"
-        ylabel = r"$y$ (AU)"
+        xlabel = r"$x$ (au)"
+        ylabel = r"$y$ (au)"
     elif args.axis == "xz":
-        xlabel = r"$x$ (AU)"
-        ylabel = r"$z$ (AU)"
+        xlabel = r"$x$ (au)"
+        ylabel = r"$z$ (au)"
     elif args.axis == "yz":
-        xlabel = r"$y$ (AU)"
-        ylabel = r"$z$ (AU)"
+        xlabel = r"$y$ (au)"
+        ylabel = r"$z$ (au)"
     else:
-        xlabel = 'Distance from center (AU)'
-        ylabel = 'Distance from center (AU)'
+        xlabel = 'Distance from center (au)'
+        ylabel = 'Distance from center (au)'
     xlim = [np.min(X), np.max(X)]
     #ylim = [np.min(Y), np.max(Y)]
     return xlabel, ylabel, xlim, xlim

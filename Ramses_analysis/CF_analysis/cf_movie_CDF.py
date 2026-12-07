@@ -76,7 +76,7 @@ for time_it in range(len(Times)):
             plt.step(log_sep, frequency, label='Perseus')
         
             plt.legend(loc='upper left')
-            plt.xlabel('Separation (Log$_{10}$(AU))')
+            plt.xlabel('Separation (Log$_{10}$(au))')
             plt.ylabel('Frequency')
             plt.xlim([1, 4])
             plt.ylim([0, 1])

@@ -80,7 +80,7 @@ for t_bound in time_bounds:
     
     ax2 = axs.flatten()[e_it].twinx()
     ax2.plot(particle_data['time'][t_start:t_end], np.array(particle_data['separation'][t_start:t_end]), color='k', ls="--")
-    ax2.set_ylabel('Separation (AU)')
+    ax2.set_ylabel('Separation (au)')
     ax2.tick_params(axis='both', direction='in', top=True)
     #axs.flatten()[e_it].semilogy(particle_data['time'][t_start:t_end], np.array(particle_data['mdot'][t_start:t_end]).T[0])
     axs.flatten()[e_it].semilogy(particle_data['time'][t_start:t_end], np.array(particle_data['mdot'][t_start:t_end]).T[1])

@@ -638,7 +638,7 @@ if plot_truncated_super_mult == True:
             for bin_bound in S_bins:
                 axs.flatten()[pick_it].axhline(y=bin_bound, linewidth=0.5)
 
-            axs.flatten()[pick_it].set_ylabel('Separation (AU)', size=args.text_font, labelpad=-1)
+            axs.flatten()[pick_it].set_ylabel('Separation (au)', size=args.text_font, labelpad=-1)
             axs.flatten()[pick_it].set_ylim([10, 10000])
             plt.minorticks_on()
             if pick_it == 0:
@@ -649,7 +649,7 @@ if plot_truncated_super_mult == True:
             axs.flatten()[pick_it].yaxis.set_minor_locator(y_minor)
             axs.flatten()[pick_it].yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         else:
-            axs.flatten()[pick_it].set_ylabel('Semi-major axis (AU)', size=args.text_font)
+            axs.flatten()[pick_it].set_ylabel('Semi-major axis (au)', size=args.text_font)
             axs.flatten()[pick_it].set_ylim([1.e1, 1.e9])
         axs.flatten()[pick_it].set_xlim([0, 0.05])
         axs.flatten()[pick_it].tick_params(which='both', direction='in')

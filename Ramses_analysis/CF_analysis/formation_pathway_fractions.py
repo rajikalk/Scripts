@@ -277,8 +277,8 @@ for pick_it in range(len(Initial_Seps_all)):
     #fit_params.append([popt[1], median, err_lower, err_higher])
     fit_params.append(popt)
     if pick_it == len(Initial_Seps_all) - 1:
-        axs[pick_it][0].set_xlabel('Separation (Log$_{10}$(AU))', labelpad=-0.5, fontsize=font_size)
-        axs[pick_it][1].set_xlabel('Separation (Log$_{10}$(AU))', labelpad=-0.5, fontsize=font_size)
+        axs[pick_it][0].set_xlabel('Separation (Log$_{10}$(au))', labelpad=-0.5, fontsize=font_size)
+        axs[pick_it][1].set_xlabel('Separation (Log$_{10}$(au))', labelpad=-0.5, fontsize=font_size)
     axs[pick_it][0].set_ylabel('# Systems', fontsize=font_size)
     axs[pick_it][0].tick_params(axis='both', which='major', labelsize=font_size)
     axs[pick_it][0].tick_params(axis='both', which='minor', labelsize=font_size)
@@ -319,7 +319,7 @@ plt.plot(mass_arr, frag_fit, 'k--')
 #plt.yscale('log')
 plt.xlabel('Molecular cloud mass (M$_\odot$)', fontsize=font_size)
 #plt.ylabel('Core fragmentation scale (Log$_{10}$(AU))', fontsize=font_size)
-plt.ylabel('Core fragmentation scale (log$_{10}$AU)', fontsize=font_size)
+plt.ylabel('Core fragmentation scale (log$_{10}$au)', fontsize=font_size)
 
 axs.tick_params(axis='both', which='major', labelsize=font_size, right=True)
 axs.tick_params(axis='both', which='minor', labelsize=font_size)
@@ -341,5 +341,5 @@ y_err_high = high_bounds - y_median
 
 plt.errorbar(x_val, y_median, np.array([y_err_low, y_err_high]))
 plt.xlabel('GMC mass (M$_\odot$)')
-plt.ylabel('Core fragmentation scales (Log$_{10}$ AU)')
+plt.ylabel('Core fragmentation scales (Log$_{10}$ au)')
 plt.savefig('core_fragmentation_scales_median.pdf', bbox_inches='tight', pad_inches=0.02)

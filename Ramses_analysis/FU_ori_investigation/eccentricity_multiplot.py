@@ -52,7 +52,7 @@ particle_pickles = [['particle_data_17.pkl', 'particle_data_17_19.pkl'], ['CPH_p
 length_unit = yt.YTQuantity(4.0,"pc")
 r_acc = [np.round(length_unit.in_units('au')/(2**18)*4, decimals=2), np.round(length_unit.in_units('au')/(2**19)*4, decimals=2), np.round(length_unit.in_units('au')/(2**20)*4, decimals=2), np.round(length_unit.in_units('au')/(2**21)*4, decimals=2)]
 
-res_label = ["$\Delta x=3.15$AU", "$\Delta x=1.57$AU", "$\Delta x=0.79$AU", "$\Delta x=0.39$AU"]
+res_label = ["$\Delta x=3.15$au", "$\Delta x=1.57$au", "$\Delta x=0.79$au", "$\Delta x=0.39$au"]
 proj_colours = ['tab:blue', 'tab:orange', 'tab:green', 'tab:red', 'tab:purple', 'tab:brown', 'tab:pink', 'tab:gray']
 x_right_lim = [12000, 9000, 10000, 4000, 1750]
 x_right_lim = [None, 18000, None, 4100, None]
@@ -134,7 +134,7 @@ for plot_sink in plot_sinks:
     #if left_lower_lim[sink_it]!= None:
     #    axs.flatten()[sink_it].set_ylim(bottom=left_lower_lim[sink_it])
     ax0.set_ylim([1, 5e3])
-    ax0.set_ylabel("Semiminor Axis (AU)")
+    ax0.set_ylabel("Semiminor Axis (au)")
     ax0.tick_params(axis='both', direction='in')
     axs.flatten()[sink_it].set_ylabel("Eccentricity")
     axs.flatten()[sink_it].tick_params(axis='both', direction='in', top=True)

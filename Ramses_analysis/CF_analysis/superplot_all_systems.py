@@ -794,7 +794,7 @@ if rank == 0:
             print("plotted system:", time_key)
         for bin_bound in S_bins:
             axbig.axhline(y=bin_bound, linewidth=0.5)
-        axbig.set_ylabel('Separation (AU)')
+        axbig.set_ylabel('Separation (au)')
         axbig.set_xlabel('Time ($yr$)')
         axbig.set_ylim([10, 10000])
         axbig.set_xlim([Times_adjusted[0], Times_adjusted[-1]])

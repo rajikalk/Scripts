@@ -552,7 +552,7 @@ for key in All_unique_systems.keys():
         plt.semilogy(x,All_unique_systems[key],c=cmap(c_it-1),alpha=0.5, lw=0.5)
 plt.colorbar(dummie_cax, ticks=c).set_label("Number of components")
 plt.xlabel("No. timesteps")
-plt.ylabel("Separation (AU)")
+plt.ylabel("Separation (au)")
 plt.xlim(left=0.0)
 plt.savefig(savedir + args.figure_prefix + "Separation_unique_systems.jpg")
 
@@ -566,7 +566,7 @@ for n_cut in n_cut_range:
     plt.clf()
     Median_hist, bins = np.histogram(Median_separation, bins=S_bins)
     plt.bar(((np.log10(S_bins[:-1])+np.log10(S_bins[1:]))/2), Median_hist, width=0.25, fill=False, edgecolor='black')
-    plt.xlabel('Median Separation (AU)')
+    plt.xlabel('Median Separation (au)')
     plt.savefig(savedir + args.figure_prefix + "Median_Separation_N_less_than_"+str(n_cut)+"_Unique_Systems_hist.jpg")
 
 N_components = []

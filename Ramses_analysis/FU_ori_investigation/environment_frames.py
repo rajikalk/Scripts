@@ -202,7 +202,7 @@ for movie_plot_pickle in movie_plot_pickles:
     axs.flatten()[plot_it].tick_params(axis='both', labelsize=font_size, labelfontfamily='sans-serif')
             
     if np.remainder(plot_it, n_frames)==0:
-        axs.flatten()[plot_it].set_ylabel('$'+args.axis[1]+'$ (AU)', fontsize=font_size, labelpad=-10)
+        axs.flatten()[plot_it].set_ylabel('$'+args.axis[1]+'$ (au)', fontsize=font_size, labelpad=-10)
         if plot_it == n_frames:
             yticklabels = axs.flatten()[plot_it].get_yticklabels()
             plt.setp(yticklabels[-1], visible=False)
@@ -212,7 +212,7 @@ for movie_plot_pickle in movie_plot_pickles:
         xticklabels = axs.flatten()[plot_it].get_xticklabels()
         plt.setp(xticklabels[0], visible=False)
 
-    axs.flatten()[plot_it].set_xlabel('$'+args.axis[0]+'$ (AU)', fontsize=font_size, labelpad=-1)
+    axs.flatten()[plot_it].set_xlabel('$'+args.axis[0]+'$ (au)', fontsize=font_size, labelpad=-1)
         
     plt.savefig("Environment_"+args.axis+"_mosaic.pdf", format='pdf', bbox_inches='tight', pad_inches=0.02, dpi=300)
     print('saving figure after plotting time', args_dict['time_val'])

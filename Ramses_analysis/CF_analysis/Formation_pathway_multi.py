@@ -235,8 +235,8 @@ for pick_it in range(len(plot_pickles)):
     axs.flatten()[pick_it].set_xlim(xlim)
     axs.flatten()[pick_it].set_ylim(ylim)
     
-    xabel = r"X (10$^4$AU)"
-    yabel = r"Y (10$^4$AU)"
+    xabel = r"X (10$^4$au)"
+    yabel = r"Y (10$^4$au)"
     if np.remainder(pick_it,3)==0:
         axs.flatten()[pick_it].set_ylabel(yabel, fontsize=10)
     if pick_it > 5:

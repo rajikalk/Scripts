@@ -281,11 +281,11 @@ if read_pickle == True:
                     
                 if plot_gradient == True:
                     if 'semimajor' in plot_key or 'seps' in plot_key:
-                        axs.flatten()[0].set_ylabel('Separation (AU)')
+                        axs.flatten()[0].set_ylabel('Separation (au)')
                         axs.flatten()[0].set_ylim([10, 10000])
-                        axs.flatten()[1].set_ylabel('Separation (AU)')
+                        axs.flatten()[1].set_ylabel('Separation (au)')
                         axs.flatten()[1].set_ylim([10, 10000])
-                        axs.flatten()[2].set_ylabel('Separation (AU)')
+                        axs.flatten()[2].set_ylabel('Separation (au)')
                         axs.flatten()[2].set_ylim([10, 10000])
                         axs.flatten()[0].set_xlim(left=200)
                     else:

@@ -98,7 +98,7 @@ axs.flatten()[1].semilogy(particle_data['time'], particle_data['closest_mdot'])
 axs.flatten()[1].set_ylabel('Accretion rate (M$_\odot$/yr)')
 axs.flatten()[1].set_ylim(bottom=1.e-8)
 axs.flatten()[2].semilogy(particle_data['time'], particle_data['separation'])
-axs.flatten()[2].set_ylabel('Separation (AU)')
+axs.flatten()[2].set_ylabel('Separation (au)')
 axs.flatten()[2].set_xlabel('Time (yr)')
 res_limit = 2*3.15
 if 'Level_19' in path:

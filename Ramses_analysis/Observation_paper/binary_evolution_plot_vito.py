@@ -80,7 +80,7 @@ for pit in range(len(pickle_files)):
 
 
 axs.flatten()[0].set_xlim([0, T_end])
-axs.flatten()[0].set_ylabel('Separation [AU]')
+axs.flatten()[0].set_ylabel('Separation [au]')
 axs.flatten()[0].tick_params(axis='x', direction='in', top=True)
 axs.flatten()[0].tick_params(axis='y', direction='in', right=True)
 axs.flatten()[0].minorticks_on()
