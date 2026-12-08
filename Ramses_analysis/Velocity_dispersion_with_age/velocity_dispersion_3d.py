@@ -14,6 +14,8 @@ At every time step, over the stars (sinks) that have formed (m > 0), with veloci
 the pickle stores for each run:
     Time        simulation time (code units)
     Time_Myr    time since the first star formed in that run (Myr)
+    massbin_*   the same per stellar-mass bin (MASS_BINS_MSUN, mass at that step): massbin_edges_Msun,
+                massbin_N_stars, massbin_sigma_x2/y2/z2 and massbin_sigma_3d, each of shape (n_steps, n_bins)
     N_stars     number of formed stars
     sigma_x2, sigma_y2, sigma_z2   variance of each velocity component (population, ddof=0), (km/s)^2
     sigma_3d    sqrt(sigma_x2 + sigma_y2 + sigma_z2), the 3D velocity dispersion (km/s)
@@ -33,6 +35,7 @@ Usage
     python velocity_dispersion_3d.py --plot velocity_dispersions.pkl          # replot only
 """
 import argparse, io, os, pickle, pickletools, sys, time as _time
+import warnings
 import numpy as np
 
 PICKLES = ['raw_stars_full_G50.pkl', 'raw_stars_full_G100_256.pkl', 'raw_stars_full_G125.pkl',
@@ -42,6 +45,8 @@ TIME_UNIT_S = 685706129102738.9              # code time unit
 MYR_S = 3.15576e13
 TIME_UNIT_MYR = TIME_UNIT_S / MYR_S
 MASS_UNIT_MSUN = {'50': 1500, '100': 3000, '125': 3750, '150': 4500, '200': 6000, '400': 12000}
+# Stellar mass bins (Msun) for the per-bin dispersions; each star is binned by its mass at that step.
+MASS_BINS_MSUN = [0, 0.1, 0.3, 1.0, 3.0, np.inf]
 # Initial gas mass used for the SFE. Default: the code mass unit, which is the total gas mass in the box
 # when the initial mean density is 1 in code units (density_unit = mass_unit / (4 pc)^3).
 INITIAL_GAS_MASS_MSUN = dict(MASS_UNIT_MSUN)
@@ -138,7 +143,7 @@ def load_record_array(fname):
 
 
 # ---------------------------------------------------------------- the calculation
-def dispersions(fname, target_chunk_bytes=2e8):
+def dispersions(fname, target_chunk_bytes=2e8, mass_unit_msun=None):
     arr, how = load_record_array(fname)
     n_steps, n_sinks = arr.shape
     chunk = max(1, int(target_chunk_bytes // (n_sinks * arr.dtype.itemsize)))
@@ -147,6 +152,9 @@ def dispersions(fname, target_chunk_bytes=2e8):
            ('time_code', 'sigma_x', 'sigma_y', 'sigma_z', 'sigma_3d', 'std_speed', 'mean_speed',
             'mean_vx', 'mean_vy', 'mean_vz', 'sink_mass_code')}
     out['n_sinks'] = np.zeros(n_steps, dtype=np.int64)
+    nbins = len(MASS_BINS_MSUN) - 1
+    bn = np.zeros((n_steps, nbins), dtype=np.int64)
+    bvar = np.full((n_steps, nbins, 3), np.nan)
     t0 = _time.time()
     for i0 in range(0, n_steps, chunk):
         i1 = min(n_steps, i0 + chunk)
@@ -169,6 +177,15 @@ def dispersions(fname, target_chunk_bytes=2e8):
             out[f'mean_v{k}'][i0:i1] = mu
         out['sigma_3d'][i0:i1] = np.sqrt(sig[0] ** 2 + sig[1] ** 2 + sig[2] ** 2)
         out['n_sinks'][i0:i1] = n
+        if mass_unit_msun is not None:                   # per-mass-bin variances
+            m_msun = m * mass_unit_msun
+            for j in range(len(MASS_BINS_MSUN) - 1):
+                inb = formed & (m_msun >= MASS_BINS_MSUN[j]) & (m_msun < MASS_BINS_MSUN[j + 1])
+                bn[i0:i1, j] = inb.sum(axis=1)
+                with warnings.catch_warnings():
+                    warnings.simplefilter('ignore', RuntimeWarning)
+                    for a, c in enumerate(v):
+                        bvar[i0:i1, j, a] = np.nanvar(np.where(inb, c, np.nan), axis=1)
         out['sink_mass_code'][i0:i1] = m.sum(axis=1)
         out['time_code'][i0:i1] = block['time'].astype(float).max(axis=1)   # time is 0 for unformed sinks
         if (i0 // chunk) % 50 == 0:
@@ -183,7 +200,17 @@ def dispersions(fname, target_chunk_bytes=2e8):
             'sigma_y2': out['sigma_y'] ** 2,
             'sigma_z2': out['sigma_z'] ** 2,
             'sigma_3d': np.sqrt(out['sigma_x'] ** 2 + out['sigma_y'] ** 2 + out['sigma_z'] ** 2),
-            'M_stars_code': out['sink_mass_code']}
+            'M_stars_code': out['sink_mass_code'],
+            **({} if mass_unit_msun is None else _massbin_result(bn, bvar))}
+
+
+def _massbin_result(bn, bvar):
+    bvar = bvar.copy()
+    bvar[bn < 2] = np.nan                                # a dispersion needs at least 2 stars
+    return {'massbin_edges_Msun': np.array(MASS_BINS_MSUN),
+            'massbin_N_stars': bn,                        # (n_steps, n_bins)
+            'massbin_sigma_x2': bvar[..., 0], 'massbin_sigma_y2': bvar[..., 1], 'massbin_sigma_z2': bvar[..., 2],
+            'massbin_sigma_3d': np.sqrt(bvar.sum(axis=2))}
 
 
 # ---------------------------------------------------------------- plotting
@@ -260,6 +287,7 @@ def main():
                         'M_stars_Msun': 'Msun, total mass of formed stars',
                         'M_gas_initial_Msun': 'Msun, initial gas mass used for the SFE (default: code mass unit)',
                         'SFE': 'M_stars_Msun / M_gas_initial_Msun',
+                        'massbin_*': 'per stellar-mass bin (edges massbin_edges_Msun, by mass at each step); arrays (n_steps, n_bins)',
                         'velocity_code_unit': '0.18 km/s'},
               'runs': {}}
     if os.path.exists(args.out):                  # keep runs from an earlier partial job
@@ -276,7 +304,7 @@ def main():
             continue
         print(f'{label}: reading {fname}', flush=True)
         t0 = _time.time()
-        r = dispersions(fname, args.chunk_mb * 1e6)
+        r = dispersions(fname, args.chunk_mb * 1e6, MASS_UNIT_MSUN[density_id(label)])
         mu = MASS_UNIT_MSUN[density_id(label)]
         m_gas = gas_override.get(label, INITIAL_GAS_MASS_MSUN[density_id(label)])
         r['mass_unit_Msun'] = mu
