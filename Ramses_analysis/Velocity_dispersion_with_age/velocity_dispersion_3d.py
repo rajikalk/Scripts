@@ -17,6 +17,10 @@ the pickle stores for each run:
     N_stars     number of formed stars
     sigma_x2, sigma_y2, sigma_z2   variance of each velocity component (population, ddof=0), (km/s)^2
     sigma_3d    sqrt(sigma_x2 + sigma_y2 + sigma_z2), the 3D velocity dispersion (km/s)
+    M_stars_Msun  total mass in formed stars (Msun)
+    SFE         star formation efficiency, M_stars_Msun / M_gas_initial_Msun
+                (M_gas_initial_Msun defaults to the run's code mass unit, i.e. the total gas mass in the
+                 4 pc box at mean density 1 in code units; override with --gas_mass)
 Steps with fewer than 2 formed stars get NaN for the dispersions.
 
 Output: one pickle (default velocity_dispersions.pkl) holding
@@ -38,6 +42,9 @@ TIME_UNIT_S = 685706129102738.9              # code time unit
 MYR_S = 3.15576e13
 TIME_UNIT_MYR = TIME_UNIT_S / MYR_S
 MASS_UNIT_MSUN = {'50': 1500, '100': 3000, '125': 3750, '150': 4500, '200': 6000, '400': 12000}
+# Initial gas mass used for the SFE. Default: the code mass unit, which is the total gas mass in the box
+# when the initial mean density is 1 in code units (density_unit = mass_unit / (4 pc)^3).
+INITIAL_GAS_MASS_MSUN = dict(MASS_UNIT_MSUN)
 
 
 def label_of(fname):
@@ -175,7 +182,8 @@ def dispersions(fname, target_chunk_bytes=2e8):
             'sigma_x2': out['sigma_x'] ** 2,
             'sigma_y2': out['sigma_y'] ** 2,
             'sigma_z2': out['sigma_z'] ** 2,
-            'sigma_3d': np.sqrt(out['sigma_x'] ** 2 + out['sigma_y'] ** 2 + out['sigma_z'] ** 2)}
+            'sigma_3d': np.sqrt(out['sigma_x'] ** 2 + out['sigma_y'] ** 2 + out['sigma_z'] ** 2),
+            'M_stars_code': out['sink_mass_code']}
 
 
 # ---------------------------------------------------------------- plotting
@@ -200,7 +208,8 @@ def plot(pkl, quantity='sigma_3d', out=None, window_myr=0.01):
     colors = [plt.cm.viridis(x) for x in np.linspace(0.0, 0.85, max(len(runs), 2))]
     ylabels = {'sigma_3d': r'3D velocity dispersion $\sigma_{\rm 3D}$ (km s$^{-1}$)',
                'sigma_x2': r'$\sigma_x^2$ (km$^2$ s$^{-2}$)', 'sigma_y2': r'$\sigma_y^2$ (km$^2$ s$^{-2}$)',
-               'sigma_z2': r'$\sigma_z^2$ (km$^2$ s$^{-2}$)'}
+               'sigma_z2': r'$\sigma_z^2$ (km$^2$ s$^{-2}$)',
+               'SFE': r'Star formation efficiency $M_\star / M_{\rm gas,0}$', 'M_stars_Msun': r'$M_\star$ (M$_\odot$)'}
     fig, ax = plt.subplots(figsize=(7.2, 4.0), dpi=200)
     tmax = 0
     for run, col in zip(runs, colors):
@@ -232,19 +241,25 @@ def main():
     ap.add_argument('--runs', nargs='+', default=PICKLES, help='pickle file names to process')
     ap.add_argument('--out', default='velocity_dispersions.pkl', help='output pickle')
     ap.add_argument('--chunk_mb', type=float, default=200, help='approximate memory per chunk (MB)')
+    ap.add_argument('--gas_mass', nargs='+', default=[], metavar='LABEL=MSUN',
+                    help='initial gas mass for the SFE, e.g. G50=1500 G100_256=3000 (default: the code mass unit)')
     ap.add_argument('--plot', metavar='PKL', help='only plot an existing output pickle')
-    ap.add_argument('--quantity', default='sigma_3d', help='what --plot draws: sigma_3d, sigma_x2, sigma_y2 or sigma_z2')
+    ap.add_argument('--quantity', default='sigma_3d', help='what --plot draws: sigma_3d, sigma_x2, sigma_y2, sigma_z2, SFE or M_stars_Msun')
     args = ap.parse_args()
 
     if args.plot:
         plot(args.plot, args.quantity)
         return
+    gas_override = {k: float(v) for k, v in (a.split('=') for a in args.gas_mass)}
 
     result = {'units': {'Time': f'code units ({TIME_UNIT_S} s each)',
                         'Time_Myr': 'Myr since the first star formed in that run',
                         'N_stars': 'number of formed stars (sinks with m > 0)',
                         'sigma_x2, sigma_y2, sigma_z2': '(km/s)^2, variance (ddof=0) of v_x, v_y, v_z over formed stars',
                         'sigma_3d': 'km/s, sqrt(sigma_x2 + sigma_y2 + sigma_z2)',
+                        'M_stars_Msun': 'Msun, total mass of formed stars',
+                        'M_gas_initial_Msun': 'Msun, initial gas mass used for the SFE (default: code mass unit)',
+                        'SFE': 'M_stars_Msun / M_gas_initial_Msun',
                         'velocity_code_unit': '0.18 km/s'},
               'runs': {}}
     if os.path.exists(args.out):                  # keep runs from an earlier partial job
@@ -262,7 +277,12 @@ def main():
         print(f'{label}: reading {fname}', flush=True)
         t0 = _time.time()
         r = dispersions(fname, args.chunk_mb * 1e6)
-        r['mass_unit_Msun'] = MASS_UNIT_MSUN.get(density_id(label))
+        mu = MASS_UNIT_MSUN[density_id(label)]
+        m_gas = gas_override.get(label, INITIAL_GAS_MASS_MSUN[density_id(label)])
+        r['mass_unit_Msun'] = mu
+        r['M_stars_Msun'] = r.pop('M_stars_code') * mu
+        r['M_gas_initial_Msun'] = m_gas
+        r['SFE'] = r['M_stars_Msun'] / m_gas
         r['source_file'] = os.path.abspath(fname)
         result['runs'][label] = r
         with open(args.out + '.tmp', 'wb') as f:
@@ -271,7 +291,8 @@ def main():
         late = r['Time_Myr'] > 0.5 * r['Time_Myr'][-1]
         print(f'{label}: done in {_time.time() - t0:.0f} s; {len(r["Time"])} steps, {r["N_stars"][-1]} stars at end, '
               f'{r["Time_Myr"][-1]:.3f} Myr; sigma_3d at end {r["sigma_3d"][-1]:.3f} km/s, '
-              f'median over 2nd half {np.nanmedian(r["sigma_3d"][late]):.3f} km/s', flush=True)
+              f'median over 2nd half {np.nanmedian(r["sigma_3d"][late]):.3f} km/s; '
+              f'M_stars at end {r["M_stars_Msun"][-1]:.2f} Msun, SFE at end {r["SFE"][-1]:.4f}', flush=True)
     print('wrote', args.out)
 
 
