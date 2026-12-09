@@ -13,7 +13,7 @@ merged G50 bin used in the paper plots = --min-mass 1).
 
 --sfe F picks the first snapshot where the star formation efficiency reaches F
 (a fraction, e.g. 0.03 for 3%). SFE = total sink mass / initial gas mass, as in
-velocity_dispersions.pkl; the initial gas mass defaults to 1500 Msun (G50, --gas-mass).
+velocity_dispersions.pkl; the initial gas mass defaults to the code mass unit (--gas-mass).
 
 The printed table for the chosen snapshot is saved as <name>_snap<N>.pkl in the
 output directory (same format as the time-series pickle). The output directory is the
@@ -27,7 +27,9 @@ fields X,Y,Z (box units, periodic), UX,UY,UZ, M, TIME, ... in code units.
 Sinks that have not formed yet have M = 0.
 
 Code units (as in Scripts/Ramses_analysis/multiplicity_fraction.py):
-  length 4 pc, velocity 0.18 km/s, time = length/velocity, mass 1500 Msun for G50.
+  length 4 pc, velocity 0.18 km/s, time = length/velocity. The mass unit depends on
+  the run and is taken from the pickle's file name (raw_stars_full_<RUN>.pkl) using
+  MASS_UNIT below (values from velocity_dispersions.pkl); override with --mass-unit.
 """
 import argparse
 import pickle
@@ -45,7 +47,9 @@ PC = 3.0856775814913673e18
 AU = 1.495978707e13
 YR = 3.15576e7
 
-MASS_UNIT_G50 = 1500.0                   # Msun
+# Code mass unit per run [Msun] (= initial gas mass), from velocity_dispersions.pkl
+MASS_UNIT = {"G50": 1500.0, "G100": 3000.0, "G125": 3750.0, "G150": 4500.0,
+             "G200": 6000.0, "G400": 12000.0}
 L_UNIT = 4.0 * PC                       # cm
 V_UNIT = 0.18e5                          # cm/s
 T_UNIT = L_UNIT / V_UNIT                 # s
@@ -83,7 +87,14 @@ def sfe_series(d, munit, gas_mass):
     return d["M"].sum(axis=1) * munit / gas_mass
 
 
-def analyse_snapshot(d, k, munit, min_mass=None, gas_mass=MASS_UNIT_G50):
+def run_name(path):
+    """'G100' from raw_stars_full_G100.pkl or raw_stars_full_G100_256.pkl, else None."""
+    import re
+    mt = re.search(r"(G\d+)", Path(path).stem)
+    return mt.group(1) if mt else None
+
+
+def analyse_snapshot(d, k, munit, min_mass=None, gas_mass=None):
     """Rows (one per primary) for snapshot k.
 
     min_mass=None: primary is the single most massive sink.
@@ -109,7 +120,7 @@ def analyse_snapshot(d, k, munit, min_mass=None, gas_mass=MASS_UNIT_G50):
         dist = np.linalg.norm(min_image(pos[others] - pos[i]), axis=1)
         j = others[np.argmin(dist)]
         out = dict(snapshot=k, time_yr=snap["TIME"][i] * T_UNIT / YR,
-                   sfe=m.sum() / gas_mass, n_formed=formed.size, primary=int(i), m_primary=m[i],
+                   sfe=m.sum() / (munit if gas_mass is None else gas_mass), n_formed=formed.size, primary=int(i), m_primary=m[i],
                    companion=int(j), m_companion=m[j])
         out.update(pair_properties(pos, vel, m, i, j))
         rows.append(out)
@@ -120,7 +131,7 @@ def save_pickle(rows, path, args, munit):
     """Save rows as a dict of numpy arrays (one entry per row) plus a 'meta' dict."""
     data = {key: np.array([r[key] for r in rows]) for key in rows[0]}
     data["meta"] = dict(
-        source=str(args.pickle), min_mass_Msun=args.min_mass,
+        source=str(args.pickle), run=run_name(args.pickle), min_mass_Msun=args.min_mass,
         sfe_requested=args.sfe, gas_mass_Msun=args.gas_mass,
         mass_unit_Msun=munit, length_unit_pc=L_UNIT / PC, velocity_unit_kms=V_UNIT / 1e5,
         units=dict(time_yr="yr", m_primary="Msun", m_companion="Msun", sep_au="au",
@@ -138,14 +149,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("pickle", nargs="?", default=DEFAULT_PKL, type=Path)
-    p.add_argument("--mass-unit", type=float, default=MASS_UNIT_G50,
-                   help="code mass unit in Msun (default 1500, G50)")
+    p.add_argument("--mass-unit", type=float, default=None,
+                   help="code mass unit in Msun (default: from the run name, e.g. G100 -> 3000)")
     when = p.add_mutually_exclusive_group()
     when.add_argument("--snapshot", type=int, default=-1, help="snapshot index (default: last)")
     when.add_argument("--sfe", type=float, default=None,
                       help="use the first snapshot where SFE >= this fraction (e.g. 0.03)")
-    p.add_argument("--gas-mass", type=float, default=MASS_UNIT_G50,
-                   help="initial gas mass in Msun for the SFE (default 1500, G50)")
+    p.add_argument("--gas-mass", type=float, default=None,
+                   help="initial gas mass in Msun for the SFE (default: the mass unit)")
     p.add_argument("--min-mass", type=float, default=None,
                    help="analyse every star with M >= this (Msun), e.g. 3 for the top "
                         "mass bin, 1 for the merged G50 bin. Default: only the most massive star")
@@ -155,7 +166,16 @@ def main():
                    help="where to save outputs (default: current working directory)")
     args = p.parse_args()
 
+    run = run_name(args.pickle)
+    if args.mass_unit is None:
+        if run not in MASS_UNIT:
+            p.error(f"no mass unit known for run {run!r} ({args.pickle.name}); "
+                    f"pass --mass-unit (known: {', '.join(MASS_UNIT)})")
+        args.mass_unit = MASS_UNIT[run]
+    if args.gas_mass is None:
+        args.gas_mass = args.mass_unit
     munit = args.mass_unit
+    print(f"Run {run}: mass unit {munit:g} Msun, initial gas mass {args.gas_mass:g} Msun")
     d = load(args.pickle)
     print(f"Loaded {args.pickle.name}: {d.shape[0]} snapshots x {d.shape[1]} sinks")
 
