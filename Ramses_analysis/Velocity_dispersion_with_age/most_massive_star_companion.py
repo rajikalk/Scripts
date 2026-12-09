@@ -11,6 +11,13 @@ With --min-mass X it does this for every star with M >= X Msun instead of only t
 most massive one (G50 mass-bin edges: 0, 0.1, 0.3, 1, 3, inf Msun; top bin = --min-mass 3,
 merged G50 bin used in the paper plots = --min-mass 1).
 
+--sfe F picks the first snapshot where the star formation efficiency reaches F
+(a fraction, e.g. 0.03 for 3%). SFE = total sink mass / initial gas mass, as in
+velocity_dispersions.pkl; the initial gas mass defaults to 1500 Msun (G50, --gas-mass).
+
+The printed table for the chosen snapshot is saved as <name>_snap<N>.pkl next to
+this script (same format as the time-series pickle).
+
 With --time-series it does the same for every snapshot and writes a CSV and a pickle
 (dict of numpy arrays keyed by column name, plus a "meta" dict with units).
 
@@ -70,7 +77,12 @@ def pair_properties(pos, vel, m, i, j):
                 bound=bool(energy < 0), v_rel_kms=np.sqrt(v2) / 1e5)
 
 
-def analyse_snapshot(d, k, munit, min_mass=None):
+def sfe_series(d, munit, gas_mass):
+    """SFE at every snapshot: total sink mass / initial gas mass."""
+    return d["M"].sum(axis=1) * munit / gas_mass
+
+
+def analyse_snapshot(d, k, munit, min_mass=None, gas_mass=MASS_UNIT_G50):
     """Rows (one per primary) for snapshot k.
 
     min_mass=None: primary is the single most massive sink.
@@ -96,11 +108,29 @@ def analyse_snapshot(d, k, munit, min_mass=None):
         dist = np.linalg.norm(min_image(pos[others] - pos[i]), axis=1)
         j = others[np.argmin(dist)]
         out = dict(snapshot=k, time_yr=snap["TIME"][i] * T_UNIT / YR,
-                   n_formed=formed.size, primary=int(i), m_primary=m[i],
+                   sfe=m.sum() / gas_mass, n_formed=formed.size, primary=int(i), m_primary=m[i],
                    companion=int(j), m_companion=m[j])
         out.update(pair_properties(pos, vel, m, i, j))
         rows.append(out)
     return rows
+
+
+def save_pickle(rows, path, args, munit):
+    """Save rows as a dict of numpy arrays (one entry per row) plus a 'meta' dict."""
+    data = {key: np.array([r[key] for r in rows]) for key in rows[0]}
+    data["meta"] = dict(
+        source=str(args.pickle), min_mass_Msun=args.min_mass,
+        sfe_requested=args.sfe, gas_mass_Msun=args.gas_mass,
+        mass_unit_Msun=munit, length_unit_pc=L_UNIT / PC, velocity_unit_kms=V_UNIT / 1e5,
+        units=dict(time_yr="yr", m_primary="Msun", m_companion="Msun", sep_au="au",
+                   a_au="au (negative if unbound)", period_yr="yr (nan if unbound)",
+                   v_rel_kms="km/s", ecc="dimensionless",
+                   sfe="fraction: total sink mass / gas_mass_Msun"),
+        note="primary/companion are sink indices (columns of the source pickle); "
+             "e, a, P are two-body values for the primary and its nearest neighbour")
+    with open(path, "wb") as f:
+        pickle.dump(data, f, protocol=pickle.HIGHEST_PROTOCOL)
+    print(f"Wrote {path}")
 
 
 def main():
@@ -109,26 +139,41 @@ def main():
     p.add_argument("pickle", nargs="?", default=DEFAULT_PKL, type=Path)
     p.add_argument("--mass-unit", type=float, default=MASS_UNIT_G50,
                    help="code mass unit in Msun (default 1500, G50)")
-    p.add_argument("--snapshot", type=int, default=-1, help="snapshot index (default: last)")
+    when = p.add_mutually_exclusive_group()
+    when.add_argument("--snapshot", type=int, default=-1, help="snapshot index (default: last)")
+    when.add_argument("--sfe", type=float, default=None,
+                      help="use the first snapshot where SFE >= this fraction (e.g. 0.03)")
+    p.add_argument("--gas-mass", type=float, default=MASS_UNIT_G50,
+                   help="initial gas mass in Msun for the SFE (default 1500, G50)")
     p.add_argument("--min-mass", type=float, default=None,
                    help="analyse every star with M >= this (Msun), e.g. 3 for the top "
                         "mass bin, 1 for the merged G50 bin. Default: only the most massive star")
     p.add_argument("--time-series", action="store_true",
-                   help="analyse every snapshot and write a CSV next to this script")
+                   help="analyse every snapshot and write a CSV and pickle next to this script")
     args = p.parse_args()
 
     munit = args.mass_unit
     d = load(args.pickle)
     print(f"Loaded {args.pickle.name}: {d.shape[0]} snapshots x {d.shape[1]} sinks")
 
-    k = args.snapshot % d.shape[0]
-    rows = analyse_snapshot(d, k, munit, args.min_mass)
+    if args.sfe is None:
+        k = args.snapshot % d.shape[0]
+    else:
+        if not 0 < args.sfe < 1:
+            p.error("--sfe is a fraction between 0 and 1 (e.g. 0.03 for 3%)")
+        sfe = sfe_series(d, munit, args.gas_mass)
+        reached = np.flatnonzero(sfe >= args.sfe)
+        if reached.size == 0:
+            p.error(f"SFE never reaches {args.sfe:g}; maximum is {sfe.max():.4f}")
+        k = int(reached[0])
+        print(f"First snapshot with SFE >= {args.sfe:g}: {k} (SFE = {sfe[k]:.5f})")
+    rows = analyse_snapshot(d, k, munit, args.min_mass, args.gas_mass)
     sel = "most massive star" if args.min_mass is None else f"stars with M >= {args.min_mass:g} Msun"
     if not rows:
         print(f"Snapshot {k}: no {sel} with a neighbour")
     else:
         r0 = rows[0]
-        print(f"\nSnapshot {k}  (t = {r0['time_yr']/1e6:.3f} Myr, {r0['n_formed']} sinks formed): {sel}\n")
+        print(f"\nSnapshot {k}  (t = {r0['time_yr']/1e6:.3f} Myr, SFE = {r0['sfe']:.4f}, {r0['n_formed']} sinks formed): {sel}\n")
         hdr = (f"{'sink':>5} {'M [Msun]':>9} | {'nearest':>7} {'M [Msun]':>9} {'sep [au]':>10} "
                f"{'v_rel':>7} {'bound':>5} {'e':>8} {'a [au]':>10} {'P [yr]':>9}")
         print(hdr)
@@ -140,32 +185,23 @@ def main():
         print("(v_rel in km/s; e, a, P are two-body values for the pair; "
               "meaningless when unbound)")
 
+    tag = "" if args.min_mass is None else f"_Mge{args.min_mass:g}"
+    base = f"most_massive_companion_{args.pickle.stem}{tag}"
+
+    # Save the printed single-snapshot table
+    if rows:
+        save_pickle(rows, HERE / f"{base}_snap{k}.pkl", args, munit)
+
     if args.time_series:
         import csv
-        rows = [x for n in range(d.shape[0]) for x in analyse_snapshot(d, n, munit, args.min_mass)]
-        tag = "" if args.min_mass is None else f"_Mge{args.min_mass:g}"
-        out = HERE / f"most_massive_companion_{args.pickle.stem}{tag}.csv"
+        rows = [x for n in range(d.shape[0]) for x in analyse_snapshot(d, n, munit, args.min_mass, args.gas_mass)]
+        out = HERE / f"{base}.csv"
         with open(out, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()
             w.writerows(rows)
         print(f"\nWrote {len(rows)} rows to {out}")
-
-        # Same table as a pickle: dict of numpy arrays (one entry per row) + metadata
-        data = {key: np.array([r[key] for r in rows]) for key in rows[0]}
-        data["meta"] = dict(
-            source=str(args.pickle), min_mass_Msun=args.min_mass,
-            mass_unit_Msun=munit, length_unit_pc=L_UNIT / PC, velocity_unit_kms=V_UNIT / 1e5,
-            units=dict(time_yr="yr", m_primary="Msun", m_companion="Msun", sep_au="au",
-                       a_au="au (negative if unbound)", period_yr="yr (nan if unbound)",
-                       v_rel_kms="km/s", ecc="dimensionless"),
-            note="primary/companion are sink indices (columns of the source pickle); "
-                 "e, a, P are two-body values for the primary and its nearest neighbour")
-        pkl = out.with_suffix(".pkl")
-        with open(pkl, "wb") as f:
-            pickle.dump(data, f, protocol=pickle.HIGHEST_PROTOCOL)
-        print(f"Wrote {pkl}")
-
+        save_pickle(rows, out.with_suffix(".pkl"), args, munit)
 
 if __name__ == "__main__":
     main()
