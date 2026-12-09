@@ -15,8 +15,9 @@ merged G50 bin used in the paper plots = --min-mass 1).
 (a fraction, e.g. 0.03 for 3%). SFE = total sink mass / initial gas mass, as in
 velocity_dispersions.pkl; the initial gas mass defaults to 1500 Msun (G50, --gas-mass).
 
-The printed table for the chosen snapshot is saved as <name>_snap<N>.pkl next to
-this script (same format as the time-series pickle).
+The printed table for the chosen snapshot is saved as <name>_snap<N>.pkl in the
+output directory (same format as the time-series pickle). The output directory is the
+directory you run the script from, unless you set --outdir.
 
 With --time-series it does the same for every snapshot and writes a CSV and a pickle
 (dict of numpy arrays keyed by column name, plus a "meta" dict with units).
@@ -149,7 +150,9 @@ def main():
                    help="analyse every star with M >= this (Msun), e.g. 3 for the top "
                         "mass bin, 1 for the merged G50 bin. Default: only the most massive star")
     p.add_argument("--time-series", action="store_true",
-                   help="analyse every snapshot and write a CSV and pickle next to this script")
+                   help="analyse every snapshot and write a CSV and pickle to --outdir")
+    p.add_argument("--outdir", type=Path, default=None,
+                   help="where to save outputs (default: current working directory)")
     args = p.parse_args()
 
     munit = args.mass_unit
@@ -186,16 +189,18 @@ def main():
               "meaningless when unbound)")
 
     tag = "" if args.min_mass is None else f"_Mge{args.min_mass:g}"
+    outdir = Path.cwd() if args.outdir is None else args.outdir
+    outdir.mkdir(parents=True, exist_ok=True)
     base = f"most_massive_companion_{args.pickle.stem}{tag}"
 
     # Save the printed single-snapshot table
     if rows:
-        save_pickle(rows, HERE / f"{base}_snap{k}.pkl", args, munit)
+        save_pickle(rows, outdir / f"{base}_snap{k}.pkl", args, munit)
 
     if args.time_series:
         import csv
         rows = [x for n in range(d.shape[0]) for x in analyse_snapshot(d, n, munit, args.min_mass, args.gas_mass)]
-        out = HERE / f"{base}.csv"
+        out = outdir / f"{base}.csv"
         with open(out, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()
