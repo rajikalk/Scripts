@@ -84,9 +84,10 @@ for plot_sink in plot_sinks:
             file.close()
             
             lns = []
-            ln = axs.flatten()[sink_it].semilogy(particle_data['time'], particle_data['mdot'], label='Candidate accretion rate', color=proj_colours[pickle_it], ls='-')
+            # Accretion rates are plotted x2 to undo the 50% accretion fudge factor from the turbulent ISM sims, which should have been removed for the zoom-ins
+            ln = axs.flatten()[sink_it].semilogy(particle_data['time'], 2*particle_data['mdot'], label='Candidate accretion rate', color=proj_colours[pickle_it], ls='-')
             lns.append(ln)
-            ln = axs.flatten()[sink_it].semilogy(particle_data['time'], particle_data['closest_mdot'], color=proj_colours[pickle_it], ls=':', label='Closest star accretion rate')
+            ln = axs.flatten()[sink_it].semilogy(particle_data['time'], 2*particle_data['closest_mdot'], color=proj_colours[pickle_it], ls=':', label='Closest star accretion rate')
             lns.append(ln)
             ln = ax0.semilogy(particle_data['time'], particle_data['separation'], color=proj_colours[pickle_it], ls="--", alpha=0.25, label="Separation")
             lns.append(ln)
@@ -99,9 +100,9 @@ for plot_sink in plot_sinks:
 
             Cand_it = np.where(particle_data['particle_tag']==plot_sink)[0]
             Other_it = np.where(particle_data['particle_tag']!=plot_sink)[0]
-            ln = axs.flatten()[sink_it].semilogy(particle_data['time'], particle_data['mdot'].T[Cand_it][0], label=res_label[pickle_it], color=proj_colours[pickle_it], ls='-')
+            ln = axs.flatten()[sink_it].semilogy(particle_data['time'], 2*particle_data['mdot'].T[Cand_it][0], label=res_label[pickle_it], color=proj_colours[pickle_it], ls='-')
             lns_res.append(ln)
-            axs.flatten()[sink_it].semilogy(particle_data['time'], particle_data['mdot'].T[Other_it][0], color=proj_colours[pickle_it], ls=':')
+            axs.flatten()[sink_it].semilogy(particle_data['time'], 2*particle_data['mdot'].T[Other_it][0], color=proj_colours[pickle_it], ls=':')
             ax0.semilogy(particle_data['time'], particle_data['separation'], color=proj_colours[pickle_it], ls="--", alpha=0.25)
             ax0.axhline(y=r_acc[pickle_it], color=proj_colours[pickle_it], ls='-.', alpha=0.25)
             

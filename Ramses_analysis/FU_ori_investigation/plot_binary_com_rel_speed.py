@@ -9,17 +9,16 @@ nearest companion in the Sink 45 Level 20 zoom-in:
     the sink pickle written by save_sink_data_parallelised.py (particle_data_45_20.pkl), which
     holds both sinks' masses and velocities for every sink snapshot,
   - or, in the second set of figures, the speed of the two sinks relative to each other,
-    |v_companion - v_sink|, in place of their speeds relative to the CoM,
-  - the speed of the CoM itself in the simulation frame, |v_CoM|.
+    |v_companion - v_sink|, in place of their speeds relative to the CoM.
 
 The gas is drawn as its mass-weighted mean (solid), mean (dotted) and median (dash-dot), with a
 shaded band spanning the three.
 
 Figures:
-  CoM_rel_speed_events.png    : one panel per burst event, separation on a twin axis
-  CoM_rel_speed_all.png       : the whole run
-  Binary_rel_speed_events.png : as above, with the sinks' mutual speed instead of their CoM-relative speeds
-  Binary_rel_speed_all.png
+  CoM_rel_speed_events.pdf    : one panel per burst event, separation on a twin axis
+  CoM_rel_speed_all.pdf       : the whole run
+  Binary_rel_speed_events.pdf : as above, with the sinks' mutual speed instead of their CoM-relative speeds
+  Binary_rel_speed_all.pdf
 
 Example:
   python plot_binary_com_rel_speed.py -gas_dir /path/to/CoM_gas_rel_speed/pickles/ -sink_pickle /path/to/particle_data_45_20.pkl
@@ -32,6 +31,7 @@ import pickle
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+from matplotlib.ticker import AutoMinorLocator
 
 plt.rcParams.update({
     "font.family": "sans-serif",
@@ -135,11 +135,19 @@ font_size = 9
 
 time_bounds = [[3800, 4900],[5575, 5700], [6580, 6720], [7295, 7365], [7850, 7900]]
 event_IDS = [2, 3, 4, 5]
+burst_bounds_true = [[], [5675, 5700], [6655, 6720], [7325, 7365], [7860, 7900]]   # as in the *_frames.py scripts
+
+def highlight_burst(ax, event_it):
+    """Orange shading as in the suppression, burst and post-burst frames: the observed window
+    (burst start -15 to +90 yr) at low alpha, and the burst itself (start to +20 yr) drawn on top so it is darker."""
+    burst_start = burst_bounds_true[event_it-1][0]
+    ax.axvspan(burst_start - 15, burst_start + 90, color='orange', alpha=0.2, linewidth=0)
+    ax.axvspan(burst_start, burst_start + 20, color='orange', alpha=0.2, linewidth=0)
 GAS_LINES = [("mass_weighted", "mass-weighted", '-'), ("mean", "mean", ':'), ("median", "median", '-.')]   # (estimator, label, linestyle)
-sink_colour, companion_colour, gas_colour, com_colour, mutual_colour = 'b', 'orange', 'k', 'tab:green', 'tab:purple'
+sink_colour, companion_colour, gas_colour, mutual_colour = 'b', 'orange', 'k', 'tab:purple'
 # mode "com": sinks' speeds relative to the CoM; mode "mutual": the sinks' speed relative to each other
-LEGEND_TITLES = {"com": r"Speed relative to the binary CoM, $|v - v_{\rm CoM}|$ (CoM speed in the simulation frame)",
-                 "mutual": r"Gas speed relative to the binary CoM, $|v_{\rm gas} - v_{\rm CoM}|$ (CoM speed in the simulation frame)"}
+LEGEND_TITLES = {"com": r"Speed relative to the binary CoM, $|v - v_{\rm CoM}|$",
+                 "mutual": r"Gas speed relative to the binary CoM, $|v_{\rm gas} - v_{\rm CoM}|$"}
 
 def plot_speeds(ax, t_min, t_max, mode):
     """Draw every speed inside [t_min, t_max] on ax, plus separation on a twin axis. Returns (handles, twin)."""
@@ -165,9 +173,6 @@ def plot_speeds(ax, t_min, t_max, mode):
             ln = ax.semilogy(sink_data["Time"][win], sink_data["Mutual_speed"][win], color=mutual_colour, lw=2,
                              label=r"Candidate 3 vs nearest star, $|v_{\rm star} - v_{\rm cand}|$")
             handles.append(ln[0])
-        ln = ax.semilogy(sink_data["Time"][win], sink_data["CoM_speed"][win], color=com_colour, lw=1.5,
-                         label=r"CoM speed, $|v_{\rm CoM}|$")
-        handles.append(ln[0])
         # Mark the times the nearest sink changes
         changes = np.where(np.diff(sink_data["Companion_id"]) != 0)[0] + 1
         changes = changes[(sink_data["Time"][changes] >= t_min) & (sink_data["Time"][changes] <= t_max)]
@@ -182,15 +187,20 @@ def plot_speeds(ax, t_min, t_max, mode):
     return handles, twin
 
 def style_axes(ax, t_min, t_max):
-    ax.set_xlabel('Time (yr)', labelpad=-0.2, fontsize=font_size)
-    ax.tick_params(axis='x', which='major', direction='in', color='k', top=True)
+    ax.set_xlabel('Time (yr)', labelpad=-1, fontsize=font_size)   # tucked up against the tick labels, to leave room for the legend
+    ax.xaxis.set_minor_locator(AutoMinorLocator())
+    ax.tick_params(axis='x', which='both', direction='in', color='k', top=True)
     ax.tick_params(axis='y', which='both', direction='in', color='k', right=True)
     ax.tick_params(axis='both', labelsize=font_size, labelfontfamily='sans-serif')
     ax.set_xlim([t_min, t_max])
 
 def add_legend(ax, handles, x_anchor, mode):
-    ax.legend(handles, [h.get_label() for h in handles], loc='upper center', bbox_to_anchor=(x_anchor, -0.25),
-              ncol=min(len(handles), 3), fontsize=font_size,
+    # Put the legend's top exactly at the bottom of the 'Time (yr)' label, measured from the drawn figure
+    fig = ax.figure
+    fig.canvas.draw()
+    label_box = ax.xaxis.label.get_window_extent(fig.canvas.get_renderer()).transformed(ax.transAxes.inverted())
+    ax.legend(handles, [h.get_label() for h in handles], loc='upper center', bbox_to_anchor=(x_anchor, label_box.y0),
+              ncol=min(len(handles), 3), fontsize=font_size, borderpad=0.1, borderaxespad=0,
               title=LEGEND_TITLES[mode], title_fontsize=font_size)
 
 def shared_ylim(axes_list, values):
@@ -210,13 +220,12 @@ def values_in(t_min, t_max, mode):
             vals += [sink_data["Sink_rel_speed"][win], sink_data["Companion_rel_speed"][win]]
         else:
             vals.append(sink_data["Mutual_speed"][win])
-        vals.append(sink_data["CoM_speed"][win])
     return vals
 
 #------------------------------------------------------
 def make_figures(mode, prefix):
     # Figure 1: one panel per burst event
-    fig, axs = plt.subplots(ncols=len(event_IDS), nrows=1, figsize=(two_col_width, 0.6*single_col_width), sharey=True)
+    fig, axs = plt.subplots(ncols=len(event_IDS), nrows=1, figsize=(two_col_width, 0.45*single_col_width), sharey=True)
     plt.subplots_adjust(wspace=0.0)
     all_vals, twins = [], []
     for event_it in event_IDS:
@@ -250,26 +259,26 @@ def make_figures(mode, prefix):
             for twin in twins:
                 twin.set_ylim([0.8*np.min(sep_vals), 1.1*np.max(sep_vals)])   # same separation axis in every panel
     add_legend(axs.flatten()[0], legend_handles, len(event_IDS)/2, mode)
-    fig.savefig(prefix+"_events.png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
-    print("Saved "+prefix+"_events.png")
+    fig.savefig(prefix+"_events.pdf", format='pdf', bbox_inches='tight', pad_inches=0.02)
+    print("Saved "+prefix+"_events.pdf")
     sys.stdout.flush()
 
     # Figure 2: the whole run
     t_all = np.concatenate(([] if gas_data is None else [gas_data["Time"]]) + ([] if sink_data is None else [sink_data["Time"]]))
     t_min, t_max = np.min(t_all), np.max(t_all)
-    fig, ax = plt.subplots(figsize=(two_col_width, 0.6*single_col_width))
+    fig, ax = plt.subplots(figsize=(two_col_width, 0.45*single_col_width))
     handles, twin = plot_speeds(ax, t_min, t_max, mode)
     style_axes(ax, t_min, t_max)
     ax.set_ylabel('Speed (km/s)', labelpad=-0.2, fontsize=font_size)
     shared_ylim([ax], values_in(t_min, t_max, mode))
     for event_it in event_IDS:
-        ax.axvspan(time_bounds[event_it-1][0], time_bounds[event_it-1][1], color='grey', alpha=0.15, linewidth=0)
+        highlight_burst(ax, event_it)
     if twin is not None:
         twin.set_ylabel('Separation (au)', fontsize=font_size)
         twin.set_yscale('log')
     add_legend(ax, handles, 0.5, mode)
-    fig.savefig(prefix+"_all.png", format='png', bbox_inches='tight', pad_inches=0.02, dpi=300)
-    print("Saved "+prefix+"_all.png")
+    fig.savefig(prefix+"_all.pdf", format='pdf', bbox_inches='tight', pad_inches=0.02)
+    print("Saved "+prefix+"_all.pdf")
     sys.stdout.flush()
     plt.close('all')
 

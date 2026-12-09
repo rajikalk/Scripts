@@ -162,7 +162,8 @@ for event_it in event_IDS:
     ax = axs.flatten()[event_it-2]
     start_time, end_time, start_ind, end_ind = get_window(event_it)
     handles = []
-    lns1 = ax.semilogy(particle_data['time'][start_ind:end_ind], particle_data['mdot'].T[1][start_ind:end_ind], color='k', ls='-', label="Accretion rate")
+    # Accretion rates are plotted x2 to undo the 50% accretion fudge factor from the turbulent ISM sims, which should have been removed for the zoom-ins
+    lns1 = ax.semilogy(particle_data['time'][start_ind:end_ind], 2*particle_data['mdot'].T[1][start_ind:end_ind], color='k', ls='-', label="Accretion rate")
     handles.append(lns1[0])
 
     for rad in Radii:
@@ -298,7 +299,7 @@ for event_it in event_IDS:
     # Reference lines: separation and 0.79 au on the radius row, measured accretion rate on the bottom row
     lns_sep = ax_rad.semilogy(particle_data['time'][start_ind:end_ind], particle_data['separation'][start_ind:end_ind], ls='--', color='k', alpha=0.5, label="Separation")
     hline = ax_rad.axhline(0.79, ls=':', color='k', alpha=0.7, lw=1, label="0.79 au")
-    lns_acc = ax_acc.semilogy(particle_data['time'][start_ind:end_ind], particle_data['mdot'].T[1][start_ind:end_ind], color='k', ls='-', lw=1, label="Accretion rate")
+    lns_acc = ax_acc.semilogy(particle_data['time'][start_ind:end_ind], 2*particle_data['mdot'].T[1][start_ind:end_ind], color='k', ls='-', lw=1, label="Accretion rate")
     if event_it == event_IDS[-1]:
         # Reference lines get their own legends in the right-most panels; the main legend lists the radii
         ax_rad.legend([lns_sep[0], hline], ["Separation", "0.79 au"], loc='upper right', fontsize=font_size, framealpha=0.7, handlelength=1.5)
@@ -328,7 +329,8 @@ for event_it in event_IDS:
 # After the loop: later semilogy calls reset the shared y axis' ticks
 axs[2, 0].set_yticks([1.e-8, 1.e-7, 1.e-6, 1.e-5])   # no 10^-4 label at the top, it would run into the row above
 axs[2, 0].legend(legend_handles, [h.get_label() for h in legend_handles], loc='upper center', bbox_to_anchor=(2.0, -0.2), ncol=6,
-                 title=r"BHL estimates ("+estimator_label+r", $\alpha$=1–2 band)", title_fontsize=font_size, fontsize=font_size)
+                 title=r"BHL estimates ("+estimator_label+r", $\alpha$=1–2 band)", title_fontsize=font_size, fontsize=font_size,
+                 columnspacing=0.8, handlelength=1.5, handletextpad=0.4, borderpad=0.3)   # compact, so 6 columns fit under the panels
 
 fig.savefig("BHL_mach_radius_acc_Event_multi_rad_"+args.plot_estimator+".pdf", format='pdf', bbox_inches='tight', pad_inches=0.02, dpi=300)
 print('Saved figure with Mach number, Bondi radius and BHL accretion')

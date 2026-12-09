@@ -83,7 +83,8 @@ for t_bound in time_bounds:
     ax2.set_ylabel('Separation (au)')
     ax2.tick_params(axis='both', direction='in', top=True)
     #axs.flatten()[e_it].semilogy(particle_data['time'][t_start:t_end], np.array(particle_data['mdot'][t_start:t_end]).T[0])
-    axs.flatten()[e_it].semilogy(particle_data['time'][t_start:t_end], np.array(particle_data['mdot'][t_start:t_end]).T[1])
+    # Accretion rates are plotted x2 to undo the 50% accretion fudge factor from the turbulent ISM sims, which should have been removed for the zoom-ins
+    axs.flatten()[e_it].semilogy(particle_data['time'][t_start:t_end], 2*np.array(particle_data['mdot'][t_start:t_end]).T[1])
     
     for burst in burst_bounds[e_it]:
         axs.flatten()[e_it].axvspan(burst[0], burst[1], alpha=0.25, color='b')

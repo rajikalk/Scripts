@@ -292,11 +292,12 @@ if args.make_plot_figures == "True":
                 plt.ylabel('Separation (au)')
                 
                 plt.subplot(2,2,3)
-                plt.semilogy(particle_data['time'][start_ind:end_ind], particle_data['mdot'][start_ind:end_ind])
-                plt.scatter(particle_data['time'][curr_it], particle_data['mdot'][curr_it][0])
-                plt.scatter(particle_data['time'][curr_it], particle_data['mdot'][curr_it][1])
+                # Accretion rates are plotted x2 to undo the 50% accretion fudge factor from the turbulent ISM sims, which should have been removed for the zoom-ins
+                plt.semilogy(particle_data['time'][start_ind:end_ind], 2*particle_data['mdot'][start_ind:end_ind])
+                plt.scatter(particle_data['time'][curr_it], 2*particle_data['mdot'][curr_it][0])
+                plt.scatter(particle_data['time'][curr_it], 2*particle_data['mdot'][curr_it][1])
                 plt.xlim([particle_data['time'][start_ind], particle_data['time'][end_ind]])
-                plt.ylim([np.min(particle_data['mdot'][start_ind:end_ind]), np.max(particle_data['mdot'][start_ind:end_ind])])
+                plt.ylim([np.min(2*particle_data['mdot'][start_ind:end_ind]), np.max(2*particle_data['mdot'][start_ind:end_ind])])
                 plt.xlabel('Time (yr)')
                 plt.ylabel('Separation (au)')
                 
@@ -327,7 +328,7 @@ axs[0].semilogy(particle_data['time'][start_ind:end_ind], particle_data['separat
 axs[0].set_xlim(time_bounds[event_ind])
 axs[0].set_ylabel('Separation (au)')
 
-axs[1].semilogy(particle_data['time'][start_ind:end_ind], particle_data['mdot'][start_ind:end_ind])
+axs[1].semilogy(particle_data['time'][start_ind:end_ind], 2*particle_data['mdot'][start_ind:end_ind])
 axs[1].set_ylabel('Accretion (msun/yr)')
 
 axs[2].semilogy(means_dict['time'], means_dict['density'])

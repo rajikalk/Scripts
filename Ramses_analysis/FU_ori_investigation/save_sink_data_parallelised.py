@@ -231,9 +231,10 @@ for path in Cleaned_dirs:
                         plt.clf()
                         for part_it in range(2):
                             if part_it == 0:
-                                plt.semilogy(particle_data['time'], np.array(particle_data['mdot']).T[part_it], label="Sink "+str(particle_data['particle_tag'][part_it]))
+                                # Accretion rates are plotted x2 to undo the 50% accretion fudge factor from the turbulent ISM sims, which should have been removed for the zoom-ins
+                                plt.semilogy(particle_data['time'], 2*np.array(particle_data['mdot']).T[part_it], label="Sink "+str(particle_data['particle_tag'][part_it]))
                             else:
-                                plt.semilogy(particle_data['time'], np.array(particle_data['mdot']).T[part_it], label="Nearest_sink")
+                                plt.semilogy(particle_data['time'], 2*np.array(particle_data['mdot']).T[part_it], label="Nearest_sink")
                         plt.xlabel('Time (yr)')
                         plt.xlim()
                         plt.legend()
@@ -408,8 +409,8 @@ for path in Cleaned_dirs:
 
 
             plt.clf()
-            plt.semilogy(particle_data['time'], np.array(particle_data['mdot']), label="Sink "+str(sink_ind))
-            plt.semilogy(particle_data['time'], np.array(particle_data['closest_mdot']), label="Nearest_sink")
+            plt.semilogy(particle_data['time'], 2*np.array(particle_data['mdot']), label="Sink "+str(sink_ind))
+            plt.semilogy(particle_data['time'], 2*np.array(particle_data['closest_mdot']), label="Nearest_sink")
             plt.xlabel('Time (yr)')
             plt.xlim()
             plt.legend()

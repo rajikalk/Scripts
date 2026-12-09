@@ -110,7 +110,8 @@ for sink_data in loaded_sink_data:
                     d_time = (sink_data_acc['snapshot_time'] - sink_data_acc['tflush'])*units['time_unit'].in_units('yr')
                     acc_val = d_mass/d_time
                     time_arr.append(time_val)
-                    acc_arr.append(acc_val)
+                    # Accretion rates are plotted x2 to undo the 50% accretion fudge factor from the turbulent ISM sims, which should have been removed for the zoom-ins
+                    acc_arr.append(2*acc_val)
                     mass_arr.append(mass_val)
             time_arr = yt.YTArray(time_arr) - time_arr[0]
             plt.clf()
