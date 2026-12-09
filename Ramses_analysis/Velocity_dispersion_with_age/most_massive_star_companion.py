@@ -11,7 +11,8 @@ With --min-mass X it does this for every star with M >= X Msun instead of only t
 most massive one (G50 mass-bin edges: 0, 0.1, 0.3, 1, 3, inf Msun; top bin = --min-mass 3,
 merged G50 bin used in the paper plots = --min-mass 1).
 
-With --time-series it does the same for every snapshot and writes a CSV.
+With --time-series it does the same for every snapshot and writes a CSV and a pickle
+(dict of numpy arrays keyed by column name, plus a "meta" dict with units).
 
 Pickle layout (raw_stars_full_G50.pkl): numpy recarray, shape (n_snapshots, n_sinks),
 fields X,Y,Z (box units, periodic), UX,UY,UZ, M, TIME, ... in code units.
@@ -149,6 +150,21 @@ def main():
             w.writeheader()
             w.writerows(rows)
         print(f"\nWrote {len(rows)} rows to {out}")
+
+        # Same table as a pickle: dict of numpy arrays (one entry per row) + metadata
+        data = {key: np.array([r[key] for r in rows]) for key in rows[0]}
+        data["meta"] = dict(
+            source=str(args.pickle), min_mass_Msun=args.min_mass,
+            mass_unit_Msun=munit, length_unit_pc=L_UNIT / PC, velocity_unit_kms=V_UNIT / 1e5,
+            units=dict(time_yr="yr", m_primary="Msun", m_companion="Msun", sep_au="au",
+                       a_au="au (negative if unbound)", period_yr="yr (nan if unbound)",
+                       v_rel_kms="km/s", ecc="dimensionless"),
+            note="primary/companion are sink indices (columns of the source pickle); "
+                 "e, a, P are two-body values for the primary and its nearest neighbour")
+        pkl = out.with_suffix(".pkl")
+        with open(pkl, "wb") as f:
+            pickle.dump(data, f, protocol=pickle.HIGHEST_PROTOCOL)
+        print(f"Wrote {pkl}")
 
 
 if __name__ == "__main__":
