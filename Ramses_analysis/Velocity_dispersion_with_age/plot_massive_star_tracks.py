@@ -1,8 +1,10 @@
 """Plot the tracks written by massive_star_tracks.py: for each star, three stacked panels against time since
 the first star formed: separation to the nearest and 2nd-nearest star (log), mass, and speed (relative to the
 mass-weighted mean stellar velocity). Writes one PNG per star and a multi-page PDF with all stars.
+A dotted horizontal line marks the sink softening radius: 50/3 au for the 256^3 runs, 25/3 au when the source
+pickle name contains '512' (override with env SOFT_AU).
 python3 plot_massive_star_tracks.py massive_tracks_<...>.pkl [outdir]"""
-import pickle, sys
+import pickle, sys, os
 from pathlib import Path
 import numpy as np, matplotlib
 matplotlib.use("Agg")
@@ -27,6 +29,7 @@ def id_lines(ax, t, y, nb, cmap, lw, alpha):
     ax.add_collection(LineCollection(seg, colors=[cmap[q] for q in nb[:-1][same]], lw=lw, alpha=alpha, rasterized=True))
 fn = Path(sys.argv[1]); outdir = Path(sys.argv[2]) if len(sys.argv) > 2 else fn.parent; outdir.mkdir(parents=True, exist_ok=True)
 D = pickle.load(open(fn, "rb")); meta = D["meta"]; run = meta["run"]
+SOFT_AU = float(os.environ.get("SOFT_AU", 25 / 3 if "512" in str(meta["source"]) else 50 / 3))   # user, 2026-12-16
 GAS = {"G50": "1 500", "G100": "3 000", "G125": "3 750", "G150": "4 500", "G200": "6 000", "G400": "12 000"}.get(run, run)
 C1, C2, CM, CV = "#1965B0", "#7BAFDE", "#E8601C", "#4EB265"   # Paul Tol
 def dec(n, k=20000): return np.unique(np.linspace(0, n - 1, min(n, k)).astype(int))
@@ -43,15 +46,16 @@ with PdfPages(str(base) + ".pdf") as pdf:
         id_lines(ax[0], t[i], s["sep2_au"][i], n2, cmap, 0.7, 0.7)
         id_lines(ax[0], t[i], s["sep1_au"][i], n1, cmap, 1.1, 1.0)
         yy = np.r_[s["sep1_au"][i], s["sep2_au"][i]]; yy = yy[np.isfinite(yy) & (yy > 0)]
-        ax[0].set_yscale("log"); ax[0].set_ylim(yy.min() / 1.5, yy.max() * 1.5); ax[0].set_ylabel("Separation (au)")
+        ax[0].axhline(SOFT_AU, color="0.3", ls=":", lw=1.0, zorder=0)
+        ax[0].set_yscale("log"); ax[0].set_ylim(min(yy.min(), SOFT_AU) / 1.5, yy.max() * 1.5); ax[0].set_ylabel("Separation (au)")
         # neighbour legend: sink id (and its final mass), plus line weights for nearest / 2nd nearest
         mfin = {}
         for nn, mm in ((s["nb1"], s["m_nb1"]), (s["nb2"], s["m_nb2"])):
             for q in ids:
                 w = np.flatnonzero(nn == q)
                 if w.size: mfin[q] = mm[w[-1]]
-        h = [Line2D([], [], color="0.2", lw=1.1), Line2D([], [], color="0.2", lw=0.7, alpha=0.7)]
-        lab = ["nearest", "2nd nearest"]
+        h = [Line2D([], [], color="0.2", lw=1.1), Line2D([], [], color="0.2", lw=0.7, alpha=0.7), Line2D([], [], color="0.3", ls=":", lw=1.0)]
+        lab = ["nearest", "2nd nearest", f"softening ({SOFT_AU:.1f} au)"]
         h += [Line2D([], [], color=cmap[q], lw=2) for q in ids]; lab += [f"{q}" for q in ids]
         ax[0].legend(h, lab, fontsize=6, loc="upper left", bbox_to_anchor=(1.01, 1.02), frameon=False, ncol=int(np.ceil(len(h) / 14)),
                      title="Neighbour sink", title_fontsize=6.5, handlelength=1.4, columnspacing=0.8, labelspacing=0.25)
